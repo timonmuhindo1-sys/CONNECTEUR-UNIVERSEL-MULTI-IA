@@ -1,0 +1,58 @@
+# Connecteur Universel Multi-IA
+
+Plateforme d'orchestration multi-IA de Timon : catalogue de connecteurs,
+moteur de sélection automatique et pipeline vidéo, développée par segments
+testables. **Aucune génération et aucun crédit dépensé sans les instructions
+de Timon. Aucune clé API dans le code.**
+
+## Version 0.1.0 — première partie (31 décembre 2026)
+
+Ce qui fonctionne réellement :
+
+- **Catalogue** des 5 outils vérifiés le 2026-12-31, avec soldes réels :
+  PixVerse connecté (15 crédits), Hailuo connecté (0), Pika connecté (0),
+  CapCut connecté (100 crédits affichés, jusqu'à 580 à réclamer, non réclamés),
+  Leonardo bloqué sur vérification humaine.
+- **Moteur de sélection** : classe les outils par qualité, coût, vitesse ou
+  équilibre ; exclut automatiquement les outils bloqués, non connectés ou à
+  0 crédit, avec la raison affichée.
+- **Pipeline vidéo (plan seulement)** : décompose une instruction en scénario,
+  storyboard, scènes de 5 s, voix, synchronisation labiale, musique, montage
+  et contrôle qualité ; assigne le meilleur outil et ses remplaçants ; signale
+  honnêtement les étapes sans outil disponible. Ne génère rien.
+- **Ajout de connecteur** au catalogue de l'appareil (reste « non connecté »
+  jusqu'à la connexion réelle).
+- **Backend local** (`backend/server.py`, bibliothèque standard Python) :
+  `/api/connectors`, `/api/select`, `/api/plan`, `/api/plans` (historique
+  SQLite des plans préparés).
+
+Limites honnêtes : les comptes web sont connectés, mais **aucune API
+automatique de fournisseur n'est encore configurée**. Cette version choisit
+et prépare ; elle ne génère pas encore de vidéo. Les intégrations API
+officielles viendront par segments, une par une, après validation de Timon,
+avec les clés côté serveur uniquement (variables d'environnement).
+
+## Lancer
+
+Interface seule : ouvrir `index.html` (ou le lien GitHub de la version).
+
+Backend + interface :
+
+```bash
+python3 backend/server.py   # http://127.0.0.1:8765
+```
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+node tests/engine.test.mjs
+```
+
+## Structure
+
+- `index.html`, `assets/` — interface professionnelle mobile et moteur JS
+- `data/connectors.json` — catalogue et soldes vérifiés (aucune clé)
+- `backend/server.py` — API centrale locale + historique SQLite
+- `docs/ARCHITECTURE.md` — architecture complète et segments suivants
+- `tests/` — tests du moteur de sélection et du pipeline
