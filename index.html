@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connecteur Universel Multi-IA — v0.1.0</title>
+<title>Connecteur Universel Multi-IA — v0.2.0</title>
 <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
@@ -11,11 +11,30 @@
   <div class="logo" aria-hidden="true">CU</div>
   <div>
     <h1>Connecteur Universel Multi-IA</h1>
-    <p>Version 0.1.0 — première partie testable. Aucune génération, aucun crédit dépensé sans vos instructions.</p>
+    <p>Version 0.2.0 — écrivez directement dans le chat, comme ici avec Tristan. Aucune génération, aucun crédit dépensé sans vos instructions.</p>
   </div>
 </header>
 
 <section class="cards" id="stats" aria-label="Résumé"></section>
+
+<section aria-label="Chat">
+  <h2>Chat</h2>
+  <p class="hint">Écrivez votre demande. Touchez <strong>+</strong> pour importer une image ou une vidéo à lire ou à modifier. Exemples : « Crée une vidéo de 45 secondes… », « Connecte PixVerse ».</p>
+  <div id="chatMessages" aria-live="polite"></div>
+  <div id="attachmentPreview"></div>
+  <div class="composer">
+    <button id="attachButton" type="button" aria-label="Importer une image ou une vidéo">+</button>
+    <input id="attachInput" type="file" accept="image/*,video/*" hidden>
+    <textarea id="chatInput" rows="2" placeholder="Écrivez ici…"></textarea>
+    <button id="sendButton" type="button">Envoyer</button>
+  </div>
+  <div class="filters">
+    <select id="chatMode" aria-label="Mode de création">
+      <option value="text">Création vidéo à partir de texte</option>
+      <option value="image">Création vidéo à partir d'image seulement</option>
+    </select>
+  </div>
+</section>
 
 <section>
   <h2>Catalogue des outils</h2>

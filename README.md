@@ -5,6 +5,19 @@ moteur de sélection automatique et pipeline vidéo, développée par segments
 testables. **Aucune génération et aucun crédit dépensé sans les instructions
 de Timon. Aucune clé API dans le code.**
 
+## Version 0.2.0 — interface chat (31 décembre 2026)
+
+En plus de la v0.1.0, sans rien supprimer :
+
+- **Chat type Muse** : écrire directement sa demande, exemples en un toucher.
+- **Bouton +** : importer une image ou une vidéo, lue sur l'appareil seulement
+  (aperçu, durée et dimensions affichées, rien n'est envoyé).
+- **Création vidéo à partir de texte, ou à partir d'image seulement** :
+  le plan est préparé dans le chat et validé par Timon, sans génération.
+- **Demande d'autorisation** : « Connecte PixVerse » affiche une carte dans le
+  chat ; le bouton ouvre le site officiel pour que Timon autorise lui-même la
+  connexion (mot de passe jamais vu par l'application), puis confirmation.
+
 ## Version 0.1.0 — première partie (31 décembre 2026)
 
 Ce qui fonctionne réellement :
