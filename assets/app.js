@@ -371,6 +371,31 @@
     history.forEach(function(m){ addMsg(m.who, m.html, false); });
     saveConversations();
   });
+  $('searchConversations').addEventListener('input', function(){
+    var q = this.value.trim().toLowerCase(), box = $('searchResults');
+    if (!q) { box.innerHTML = ''; return; }
+    var out = [];
+    conversations.forEach(function(c){
+      (c.history || []).forEach(function(m){
+        var txt = String(m.html).replace(/<[^>]+>/g, ' ');
+        if (c.title.toLowerCase().indexOf(q) !== -1 || txt.toLowerCase().indexOf(q) !== -1) {
+          out.push('<button type="button" data-conv="' + esc(c.id) + '">' +
+            esc(c.title) + ' — ' + esc(txt.trim().slice(0, 80)) + '</button>');
+        }
+      });
+    });
+    box.innerHTML = out.slice(0, 20).join('') || '<p class="meta">Aucun résultat sur cet appareil.</p>';
+  });
+  $('searchResults').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-conv]'); if (!b) return;
+    saveConversations();
+    activeId = b.getAttribute('data-conv');
+    var cur = conversations.filter(function(c){ return c.id === activeId; })[0];
+    history = cur ? (cur.history || []) : [];
+    $('menu').hidden = true; chatBox.innerHTML = '';
+    history.forEach(function(m){ addMsg(m.who, m.html, false); });
+    saveConversations();
+  });
   $('clearHistory').addEventListener('click', function(){
     $('menu').hidden = true;
     if (!window.confirm('Effacer toutes les conversations sur cet appareil ? Les connecteurs et les plans sont conservés.')) return;
