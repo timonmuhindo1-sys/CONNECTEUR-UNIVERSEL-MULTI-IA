@@ -536,6 +536,13 @@
     addMsg('app', '<strong>Messages favoris (' + favs.length + ')</strong><br>' +
       favs.map(function(f){ return '• ' + esc(f.text.slice(0, 120)); }).join('<br>'));
   });
+  $('revisePlan').addEventListener('click', function(){
+    $('menu').hidden = true;
+    var box = $('input');
+    box.value = (box.value ? box.value + '\n' : '') +
+      'Réviser mon plan : nouvelle durée {secondes}, priorité {qualité/vitesse/coût}. Recalcule localement, garde l’ancienne version, ne génère rien.';
+    box.focus();
+  });
   $('showPlans').addEventListener('click', function(){
     var allPlans = [];
     try { allPlans = JSON.parse(localStorage.getItem('cu_plans') || '[]'); } catch(e) {}
