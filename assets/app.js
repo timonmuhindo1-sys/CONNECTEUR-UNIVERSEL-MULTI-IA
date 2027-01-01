@@ -185,8 +185,19 @@
       });
     }
   }
+  function chatContext() {
+    var total = 0, out = [];
+    history.slice(-10).forEach(function(m){
+      var t = m.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      if (t && total + t.length <= 8000) { out.push({ who: m.who, text: t }); total += t.length; }
+    });
+    return out;
+  }
   function askSendConfirmation(text) {
+      var ctx = chatContext();
       var confirmDiv = addMsg('app', '<strong>Confirmation avant envoi</strong><br>' +
+        (ctx.length ? 'Messages de contexte qui seront envoyés :<br>' +
+          ctx.map(function(m){ return '• ' + esc(m.text.slice(0, 120)); }).join('<br>') + '<br>' : '') +
         'Ce message quittera l’appareil vers le fournisseur IA configuré et peut entraîner des frais selon son tarif. ' +
         'Aucun fichier joint ne sera envoyé.' +
         '<div class="authcard"><button type="button" data-chat-send="1">Oui, envoyer au fournisseur IA</button>' +
@@ -199,13 +210,13 @@
         }
         if (!ev.target.closest('[data-chat-send]')) return;
         confirmDiv.remove();
-        sendToProvider(text);
+        sendToProvider(text, ctx);
       });
   }
-  function sendToProvider(text) {
+  function sendToProvider(text, ctx) {
       var waiting = addMsg('app', '…', false);
       fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text }) })
+        body: JSON.stringify({ message: text, context: ctx || [] }) })
         .then(function(r){ return r.json().then(function(d){ d._status = r.status; return d; }); })
         .then(function(d){
           waiting.remove();
