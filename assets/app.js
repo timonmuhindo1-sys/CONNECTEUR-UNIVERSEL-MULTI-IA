@@ -396,6 +396,21 @@
     history.forEach(function(m){ addMsg(m.who, m.html, false); });
     saveConversations();
   });
+  $('exportConversation').addEventListener('click', function(){
+    var cur = conversations.filter(function(c){ return c.id === activeId; })[0];
+    var lines = ['# ' + (cur ? cur.title : 'Conversation'), ''];
+    history.forEach(function(m){
+      var txt = String(m.html).replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '');
+      lines.push('**' + (m.who === 'user' ? 'Timon' : 'Application') + '**', '', txt, '');
+    });
+    var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'conversation.md';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    $('menu').hidden = true;
+  });
   $('clearHistory').addEventListener('click', function(){
     $('menu').hidden = true;
     if (!window.confirm('Effacer toutes les conversations sur cet appareil ? Les connecteurs et les plans sont conservés.')) return;
