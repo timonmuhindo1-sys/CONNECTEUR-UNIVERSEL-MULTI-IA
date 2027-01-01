@@ -125,6 +125,137 @@
     render();
   });
 
+  // ---- Chat type Muse : écrire, importer avec +, demander une connexion ----
+  var attachment = null; // {file, url, kind}
+  var chatBox = $('chatMessages');
+
+  function addMsg(who, html) {
+    var div = document.createElement('div');
+    div.className = 'msg ' + who;
+    div.innerHTML = html;
+    chatBox.appendChild(div);
+    div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    return div;
+  }
+
+  addMsg('app', 'Bonjour Timon. Écrivez votre demande ici, ou touchez <strong>+</strong> pour importer une image ou une vidéo.' +
+    '<br><button type="button" class="chip" data-chip="Crée une vidéo de 45 secondes : une petite grenouille poursuivie par un loup, style néon, sans voix parlée">Créer une vidéo de 45 secondes</button>' +
+    '<button type="button" class="chip" data-chip="Connecte PixVerse">Connecter PixVerse</button>');
+  chatBox.addEventListener('click', function (ev) {
+    var chip = ev.target.closest('[data-chip]');
+    if (chip) { $('chatInput').value = chip.getAttribute('data-chip'); sendChat(); }
+  });
+
+  $('attachButton').addEventListener('click', function () { $('attachInput').click(); });
+  $('attachInput').addEventListener('change', function () {
+    var file = this.files && this.files[0];
+    if (!file) return;
+    var kind = file.type.indexOf('video') === 0 ? 'video' : 'image';
+    attachment = { file: file, url: URL.createObjectURL(file), kind: kind };
+    $('attachmentPreview').innerHTML =
+      (kind === 'video'
+        ? '<video src="' + attachment.url + '" controls muted playsinline></video>'
+        : '<img src="' + attachment.url + '" alt="Image importée">') +
+      '<p class="meta">' + esc(file.name) + ' — lu sur votre téléphone seulement, rien n’est envoyé.</p>';
+    if (kind === 'image') $('chatMode').value = 'image';
+    var probe = document.createElement(kind === 'video' ? 'video' : 'img');
+    probe.onloadedmetadata = probe.onload = function () {
+      var info = kind === 'video'
+        ? 'Vidéo lue : ' + Math.round(probe.duration || 0) + ' secondes, ' +
+          probe.videoWidth + '×' + probe.videoHeight + '. Dites-moi quoi en faire : la modifier, ou créer une vidéo à partir d’elle.'
+        : 'Image lue : ' + probe.naturalWidth + '×' + probe.naturalHeight +
+          '. Écrivez l’instruction, je préparerai la vidéo à partir de cette image seulement.';
+      addMsg('app', esc(info));
+    };
+    probe.src = attachment.url;
+  });
+
+  function authCard(intent) {
+    var c = intent.connector;
+    var url = c ? E.PROVIDER_URLS[c.id] : null;
+    var status = c
+      ? (c.status === 'connected'
+          ? 'Déjà connecté. Crédits connus : ' + (c.credits === null ? 'non vérifiés' : c.credits) + '.'
+          : 'Pas encore connecté (' + c.status + ').')
+      : 'Application pas encore au catalogue.';
+    var div = addMsg('app',
+      '<strong>Demande d’autorisation — ' + esc(intent.name) + '</strong><br>' + esc(status) +
+      '<br>Touchez le bouton pour ouvrir le site officiel et autoriser la connexion vous-même. ' +
+      'Je ne vois jamais votre mot de passe.' +
+      '<div class="authcard">' +
+      (url
+        ? '<button type="button" data-auth-open="' + esc(url) + '">Autoriser la connexion à ' + esc(intent.name) + '</button>'
+        : '<p class="meta">Site officiel non connu pour cette application : ajoutez-la d’abord au catalogue ci-dessous, puis je préparerai sa connexion.</p>') +
+      '<button type="button" data-auth-done="1">J’ai terminé l’autorisation</button></div>');
+    div.addEventListener('click', function (ev) {
+      var open = ev.target.closest('[data-auth-open]');
+      if (open) {
+        window.open(open.getAttribute('data-auth-open'), '_blank');
+        addMsg('app', 'Site officiel ouvert. Connectez-vous là-bas, puis revenez ici et touchez « J’ai terminé l’autorisation ».');
+      }
+      if (ev.target.closest('[data-auth-done]')) {
+        if (c && c.status !== 'connected') {
+          c.status = 'connected';
+          c.limitation = 'Connexion confirmée par Timon le ' + new Date().toLocaleDateString('fr-FR') +
+            '. API automatique pas encore configurée : pas encore de génération depuis cette application.';
+          render();
+        }
+        addMsg('app', 'Merci Timon, connexion à ' + esc(intent.name) + ' notée. ' +
+          'Limite honnête : l’API automatique n’est pas encore configurée, donc je prépare et je choisis les outils ici, ' +
+          'mais je ne génère pas encore directement dans ' + esc(intent.name) + ' depuis cette page. Aucun crédit dépensé.');
+      }
+    });
+  }
+
+  function videoPlan(intent) {
+    var mode = $('chatMode').value;
+    if (mode === 'image' && (!attachment || attachment.kind !== 'image')) {
+      addMsg('app', 'Mode « image seulement » choisi, mais aucune image importée. Touchez <strong>+</strong> et choisissez une image, puis renvoyez votre instruction.');
+      return;
+    }
+    var plan = E.planVideo(connectors, { prompt: intent.prompt, duration: intent.duration, priority: $('priority').value });
+    try { localStorage.setItem('cu_last_plan', JSON.stringify(plan)); } catch (e) {}
+    var lines = plan.steps.map(function (s) {
+      return '• ' + s.label + ' : ' + (s.tool ? s.tool : 'aucun outil disponible');
+    }).join('<br>');
+    var div = addMsg('app',
+      '<strong>Plan préparé — rien n’a été généré, aucun crédit dépensé.</strong><br>' +
+      (mode === 'image' ? 'À partir de votre image importée seulement.<br>' : 'À partir de votre texte.<br>') +
+      'Durée : ' + plan.durationSeconds + ' s, ' + plan.scenes + ' scènes.<br>' + lines +
+      (plan.readyToGenerate ? '' : '<br><span class="excluded">Étapes sans outil disponible : ' +
+        esc(plan.blockedSteps.join(' ; ')) + '.</span>') +
+      '<div class="authcard"><button type="button" data-plan-ok="1">Je valide ce plan</button>' +
+      '<button type="button" data-plan-edit="1">Modifier mon instruction</button></div>');
+    div.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-plan-ok]')) {
+        addMsg('app', 'Plan validé et gardé. Limite honnête : la génération automatique attend la première vraie intégration API ' +
+          '(segment suivant, un fournisseur à la fois). Je ne dépenserai aucun crédit sans votre confirmation au moment de générer.');
+      }
+      if (ev.target.closest('[data-plan-edit]')) $('chatInput').focus();
+    });
+  }
+
+  function sendChat() {
+    var text = $('chatInput').value.trim();
+    if (!text && !attachment) return;
+    var html = esc(text);
+    if (attachment) {
+      html += attachment.kind === 'video'
+        ? '<video src="' + attachment.url + '" controls muted playsinline></video>'
+        : '<img src="' + attachment.url + '" alt="Image importée">';
+    }
+    addMsg('user', html || '(fichier importé)');
+    $('chatInput').value = '';
+    var intent = E.parseIntent(text, connectors);
+    if (intent.type === 'connect') authCard(intent);
+    else if (intent.type === 'video' || attachment) videoPlan(intent.type === 'video' ? intent : { prompt: text, duration: 45 });
+    else addMsg('app', 'Bien reçu. Je peux préparer une création vidéo (texte ou image), ou vous envoyer une demande d’autorisation pour connecter une application. Écrivez par exemple : « Crée une vidéo de 45 secondes… » ou « Connecte CapCut ».');
+  }
+  $('sendButton').addEventListener('click', sendChat);
+  $('chatInput').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); sendChat(); }
+  });
+
   // Catalogue officiel du dépôt quand il est accessible (même origine).
   if (window.fetch) {
     fetch('data/connectors.json').then(function(r){ return r.ok ? r.json() : null; })

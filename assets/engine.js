@@ -109,8 +109,59 @@
     };
   }
 
-  var api = { CATEGORIES: CATEGORIES, isEligible: isEligible, exclusionReason: exclusionReason,
-              score: score, rank: rank, planVideo: planVideo };
+  // Sites officiels connus pour la demande d'autorisation (connexion par Timon lui-même).
+  var PROVIDER_URLS = {
+    pixverse: 'https://app.pixverse.ai',
+    hailuo: 'https://hailuoai.video',
+    pika: 'https://pika.art',
+    capcut: 'https://www.capcut.com',
+    leonardo: 'https://leonardo.ai',
+    kling: 'https://kling.ai',
+    snapgen: 'https://snapgen.ai',
+    pavo: 'https://app.pavo-ai.work',
+    videogrid: 'https://videogridai.video',
+    wan: 'https://create.wan.video',
+    runway: 'https://runwayml.com',
+    faymas: 'https://www.faymas.net'
+  };
+
+  function parseDuration(text) {
+    var m = String(text || '').match(/(\d+)\s*(secondes?|sec|s\b)/i);
+    if (m) return Math.max(5, Math.min(600, parseInt(m[1], 10)));
+    m = String(text || '').match(/(\d+)\s*minutes?/i);
+    if (m) return Math.max(5, Math.min(600, parseInt(m[1], 10) * 60));
+    return 45;
+  }
+
+  // Comprend une demande écrite dans le chat, sans aucun appel réseau.
+  function parseIntent(text, connectors) {
+    var t = String(text || '').trim();
+    var low = t.toLowerCase();
+    if (/(connecte|connecter|connexion|autoriser|autorisation)/.test(low)) {
+      var found = null;
+      (connectors || []).forEach(function (c) {
+        if (low.indexOf(c.name.toLowerCase()) > -1 ||
+            low.indexOf(c.id.toLowerCase()) > -1) found = c;
+      });
+      var name = found ? found.name : null;
+      if (!name) {
+        var m = t.match(/(?:connecte[rz]?|connecter)\s+(?:à\s+|a\s+|l['’]application\s+)?(.+)$/i);
+        if (m) name = m[1].replace(/[.!?]+$/, '').trim();
+      }
+      return { type: 'connect', connector: found, name: name || 'application' };
+    }
+    if (/(vid[ée]o|film|animation|cr[ée]e|g[ée]n[èe]re|fabrique)/.test(low)) {
+      return { type: 'video', prompt: t, duration: parseDuration(t),
+               mode: /(à partir de (cette |l['’])?image|depuis (cette |l['’])?image|image vers vid)/.test(low)
+                 ? 'image' : 'text' };
+    }
+    return { type: 'message', text: t };
+  }
+
+  var api = { CATEGORIES: CATEGORIES, PROVIDER_URLS: PROVIDER_URLS,
+              isEligible: isEligible, exclusionReason: exclusionReason,
+              score: score, rank: rank, planVideo: planVideo,
+              parseDuration: parseDuration, parseIntent: parseIntent };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.OrchestratorEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

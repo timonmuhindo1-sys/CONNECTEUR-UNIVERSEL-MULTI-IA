@@ -28,3 +28,16 @@ button:active{background:#2459c4}
 .result li{margin:6px 0}
 .excluded{color:#fca5a5}
 footer{padding:16px;max-width:900px;margin:0 auto;color:#93a7c9;font-size:13px}
+
+#chatMessages{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:#2f6fed;color:#fff;border-bottom-right-radius:4px}
+.msg.app{align-self:flex-start;background:#131e33;border:1px solid #24365a;border-bottom-left-radius:4px}
+.msg img,.msg video{max-width:100%;border-radius:10px;display:block;margin-top:6px}
+.authcard{border:1px solid #2f6fed;background:#0e1c3a;border-radius:14px;padding:13px;margin-top:8px}
+.authcard button{margin:6px 6px 0 0}
+.composer{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px}
+.composer textarea{flex:1}
+#attachButton{flex:0 0 52px;height:52px;border-radius:50%;font-size:28px;line-height:1;padding:0}
+#attachmentPreview img,#attachmentPreview video{max-width:180px;border-radius:10px;display:block;margin-bottom:8px}
+.chip{background:#1b2c4d;color:#cfe0f7;border:1px solid #2c4470;border-radius:999px;padding:8px 13px;font-size:14px;min-height:40px;margin:4px 4px 0 0}
