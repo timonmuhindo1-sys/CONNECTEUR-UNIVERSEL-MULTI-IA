@@ -143,6 +143,9 @@ def pixverse_balance():
 
 def orchestrator_chat(message):
     """Appelle le cerveau IA configuré côté serveur. Retourne (texte, erreur)."""
+    if os.environ.get("ORCHESTRATOR_ENABLED", "").strip() != "1":
+        return None, ("Cerveau IA désactivé : aucune autorisation explicite "
+                      "(ORCHESTRATOR_ENABLED=1 côté serveur). Aucun appel fournisseur.")
     key = os.environ.get("ORCHESTRATOR_API_KEY", "").strip()
     if not key:
         return None, ("Cerveau IA non configuré : ajoutez ORCHESTRATOR_API_KEY "
