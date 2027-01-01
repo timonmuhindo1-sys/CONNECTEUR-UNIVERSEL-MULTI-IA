@@ -5,6 +5,21 @@ moteur de sélection automatique et pipeline vidéo, développée par segments
 testables. **Aucune génération et aucun crédit dépensé sans les instructions
 de Timon. Aucune clé API dans le code.**
 
+## Guide de démarrage et critères v1 (v0.3.45)
+
+Démarrage : ouvrir `index.html` (chat local), ou lancer le backend
+`python3 backend/server.py` puis ouvrir l'adresse locale affichée.
+Tests : `python3 -m unittest discover -s tests` et `node tests/engine.test.mjs`.
+
+Checklist v1 : chat, conversations/branches, brouillons, plans,
+export/import, connecteurs et limites compris, diagnostic local,
+fiche confidentialité, tests verts.
+
+Limites écrites : l'application prépare des plans, elle ne génère pas
+de vidéo ; aucune API fournisseur configurée ; aucun quota gratuit
+quotidien garanti ; aucune clé API dans le code ; aucun crédit dépensé
+sans les instructions de Timon.
+
 ## Version 0.3.10 — documentation de l'état réel (1er janvier 2027)
 
 État réel, sans promesse de génération :
