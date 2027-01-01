@@ -8,6 +8,13 @@
     {id:'capcut',name:'CapCut',country:'Chine',categories:['video_editing','subtitles','animation'],status:'connected',credits:100,credits_note:'100 crédits gratuits affichés, jusqu’à 580 à réclamer (non réclamés)',quality:8,speed:8,cost:3,limitation:'Compte web connecté pour le montage. API automatique pas encore configurée.'},
     {id:'leonardo',name:'Leonardo AI',country:'Australie',categories:['image_generation','animation'],status:'blocked',credits:null,credits_note:'Solde non vérifié : vérification humaine',quality:9,speed:7,cost:6,limitation:'Bloqué : exclu automatiquement.'}
   ];
+  try {
+    if (!localStorage.getItem('cu_data_version')) {
+      var bak0 = localStorage.getItem('cu_conversations');
+      if (bak0) localStorage.setItem('cu_backup_before_v1', bak0);
+      localStorage.setItem('cu_data_version', '1');
+    }
+  } catch(e) {}
   var connectors = FALLBACK.slice();
   try {
     var saved = JSON.parse(localStorage.getItem('cu_custom_connectors') || '[]');
