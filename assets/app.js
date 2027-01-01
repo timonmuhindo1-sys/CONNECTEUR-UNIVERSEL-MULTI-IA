@@ -92,7 +92,10 @@
   function addMsg(who, html, save) {
     var div = document.createElement('div');
     div.className = 'msg ' + who;
-    div.innerHTML = html;
+    div.innerHTML = html + '<div class="msgactions">' +
+      '<button type="button" data-copy-msg="1">Copier</button>' +
+      (who === 'user' ? '<button type="button" data-reuse-msg="1">Reprendre</button>' : '') +
+      '</div>';
     chatBox.appendChild(div);
     div.scrollIntoView({ behavior: 'smooth', block: 'end' });
     if (save !== false && html.indexOf('data-chip') === -1 && html.indexOf('authcard') === -1) {
