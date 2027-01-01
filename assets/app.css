@@ -48,3 +48,5 @@ footer{padding:10px 16px 18px;max-width:760px;margin:0 auto;color:var(--muted);f
 .msg p{margin:6px 0}
 .msgactions{display:flex;gap:6px;margin-top:6px}
 .msgactions button{border:1px solid #d1d5db;background:transparent;border-radius:999px;padding:2px 10px;font-size:12px}
+
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
