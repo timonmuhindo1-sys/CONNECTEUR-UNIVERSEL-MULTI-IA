@@ -15,6 +15,24 @@
   } catch (e) { /* stockage indisponible : catalogue de base seulement */ }
 
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function md(t){
+    var parts = String(t).split(/```/);
+    return parts.map(function(part, i){
+      if (i % 2 === 1) {
+        var code = part.replace(/^[^\n]*\n/, '');
+        return '<div class="codeblock"><button type="button" data-copy="' +
+          encodeURIComponent(code) + '">Copier</button><pre>' + esc(code) + '</pre></div>';
+      }
+      return part.split(/\n{2,}/).map(function(p){
+        p = p.trim(); if (!p) return '';
+        var ls = p.split('\n');
+        if (ls.every(function(l){ return /^[-*] /.test(l.trim()); })) {
+          return '<ul>' + ls.map(function(l){ return '<li>' + esc(l.trim().slice(2)) + '</li>'; }).join('') + '</ul>';
+        }
+        return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
+      }).join('');
+    }).join('');
+  }
   function $(id){return document.getElementById(id);}
 
 
@@ -248,7 +266,7 @@
         .then(function(r){ return r.json().then(function(d){ d._status = r.status; return d; }); })
         .then(function(d){
           waiting.remove();
-          if (d.reply) addMsg('app', esc(d.reply));
+          if (d.reply) addMsg('app', md(d.reply));
           else if (d._status === 501) addMsg('app', 'Cerveau IA non configuré : ' + esc(d.error || 'aucune clé API côté serveur.') +
             ' Votre demande n’a pas été traitée par un fournisseur. Je peux déjà préparer une création vidéo ou combiner les outils connectés.');
           else addMsg('app', 'Le fournisseur IA a refusé ou répondu de façon invalide. Votre demande n’a pas été traitée, aucune nouvelle tentative automatique.');
