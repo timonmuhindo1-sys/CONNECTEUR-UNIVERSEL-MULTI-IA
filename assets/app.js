@@ -332,17 +332,33 @@
     if (intent.type === 'connect') authCard(intent);
     else if (intent.type === 'video' || attachments.length) videoPlan(intent.type === 'video' ? intent : { prompt: text, duration: 45 });
     else {
+      var waiting = addMsg('app', '…', false);
       fetch('api/chat/status').then(function(r){ return r.json(); }).then(function(st){
-        if (st.state !== 'configured_untested') {
-          addMsg('app', esc(st.message || 'Cerveau IA non configuré.') +
-            ' Votre message n’a pas été envoyé. Options locales : préparer une vidéo, combiner les outils connectés, ou ouvrir les Connecteurs (menu ⋯).');
-          return;
-        }
+        waiting.remove();
+        if (st.state !== 'configured_untested') { localReply(text); return; }
         askSendConfirmation(text);
       }).catch(function(){
-        addMsg('app', 'Serveur inaccessible : impossible de vérifier la configuration du cerveau IA. Votre message n’a pas été envoyé.');
+        waiting.remove();
+        localReply(text);
       });
     }
+  }
+  function localReply(text) {
+    var t = text.toLowerCase();
+    var reply;
+    if (/^(bonjour|salut|bonsoir)/.test(t)) {
+      reply = 'Bonjour Timon. Je suis votre Connecteur Universel. Écrivez-moi une vidéo à préparer, ou dites par exemple : « Connecte PixVerse ».';
+    } else if (t.indexOf('merci') !== -1) {
+      reply = 'Avec plaisir, Timon. On continue quand vous voulez.';
+    } else if (t.indexOf('qui es') !== -1 || t.indexOf('tu es qui') !== -1) {
+      reply = 'Je suis votre application Connecteur Universel : je prépare vos vidéos en combinant vos outils connectés, sans dépenser de crédits sans vos instructions.';
+    } else {
+      reply = 'J’ai bien reçu : « ' + esc(text.slice(0, 160)) + ' ».<br>' +
+        'Mon cerveau IA en ligne n’est pas encore configuré, donc je réponds en local, honnêtement. ' +
+        'Je peux déjà : préparer une vidéo (décrivez-la), combiner vos outils connectés (menu ⋯ → Connecteurs), ' +
+        'ou connecter une application si vous écrivez « Connecte » suivi de son nom.';
+    }
+    addMsg('app', reply);
   }
   function chatContext(current) {
     var total = 0, out = [];
