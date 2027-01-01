@@ -95,7 +95,8 @@
     var box = $('conversationList'); if (!box) return;
     box.innerHTML = conversations.map(function(c){
       return '<div class="convrow"><button type="button" data-conv="' + esc(c.id) + '">' +
-        (c.id === activeId ? '● ' : '') + esc(c.title) + '</button>' +
+        (c.id === activeId ? '● ' : '') + esc(c.title) +
+        (c.parentId ? ' ↳ branche' : '') + '</button>' +
         '<button type="button" data-rename="' + esc(c.id) + '" aria-label="Renommer">✎</button>' +
         '<button type="button" data-delete="' + esc(c.id) + '" aria-label="Supprimer">✕</button></div>';
     }).join('');
@@ -140,7 +141,7 @@
       saveConversations();
       var cur2 = conversations.filter(function(c){ return c.id === activeId; })[0];
       var before = history.slice(0, Math.max(0, idx));
-      var branch = { id: 'c' + Date.now(), title: (cur2 ? cur2.title : 'Conversation') + ' (branche)', history: before };
+      var branch = { id: 'c' + Date.now(), title: (cur2 ? cur2.title : 'Conversation') + ' (branche)', history: before, parentId: activeId };
       conversations.push(branch); activeId = branch.id; history = branch.history;
       try {
         var drafts3 = JSON.parse(localStorage.getItem('cu_drafts') || '{}');
