@@ -105,7 +105,7 @@
     div.className = 'msg ' + who;
     div.innerHTML = html + '<div class="msgactions">' +
       '<button type="button" data-copy-msg="1">Copier</button>' +
-      (who === 'user' ? '<button type="button" data-reuse-msg="1">Reprendre</button>' : '') +
+      (who === 'user' ? '<button type="button" data-reuse-msg="1">Reprendre</button><button type="button" data-edit-msg="1">Modifier</button>' : '') +
       '</div>';
     chatBox.appendChild(div);
     div.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -132,6 +132,27 @@
     }
     var cm = ev.target.closest('[data-copy-msg]');
     if (cm) { copyText(cm.closest('.msg').innerText.replace(/Copier|Reprendre/g, '').trim(), cm); return; }
+    var em = ev.target.closest('[data-edit-msg]');
+    if (em) {
+      var msgEl = em.closest('.msg');
+      var idx = Array.prototype.indexOf.call(chatBox.children, msgEl);
+      var text = msgEl.innerText.replace(/Copier|Reprendre|Modifier/g, '').trim();
+      saveConversations();
+      var cur2 = conversations.filter(function(c){ return c.id === activeId; })[0];
+      var before = history.slice(0, Math.max(0, idx));
+      var branch = { id: 'c' + Date.now(), title: (cur2 ? cur2.title : 'Conversation') + ' (branche)', history: before };
+      conversations.push(branch); activeId = branch.id; history = branch.history;
+      try {
+        var drafts3 = JSON.parse(localStorage.getItem('cu_drafts') || '{}');
+        drafts3[activeId] = text;
+        localStorage.setItem('cu_drafts', JSON.stringify(drafts3));
+      } catch(e) {}
+      chatBox.innerHTML = '';
+      history.forEach(function(m){ addMsg(m.who, m.html, false); });
+      saveConversations(); restoreDraft();
+      addMsg('app', 'Branche créée. Modifiez votre texte puis envoyez quand vous voulez. Le fil d’origine est intact.', false);
+      return;
+    }
     var rm2 = ev.target.closest('[data-reuse-msg]');
     if (rm2) {
       $('chatInput').value = rm2.closest('.msg').innerText.replace(/Copier|Reprendre/g, '').trim();
