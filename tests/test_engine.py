@@ -70,4 +70,4 @@ class PixverseGuardTests(unittest.TestCase):
             if old is not None:
                 os.environ["ORCHESTRATOR_API_KEY"] = old
         self.assertIsNone(text)
-        self.assertIn("non configuré", error)
+        self.assertIn("désactivé", error)
