@@ -175,18 +175,18 @@
       var waiting = addMsg('app', '…', false);
       fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: text }) })
-        .then(function(r){ return r.json(); })
+        .then(function(r){ return r.json().then(function(d){ d._status = r.status; return d; }); })
         .then(function(d){
           waiting.remove();
           if (d.reply) addMsg('app', esc(d.reply));
-          else addMsg('app', 'Bien reçu. Le cerveau IA n’est pas encore configuré (aucune clé API côté serveur). ' +
-            'Je peux déjà préparer une création vidéo, combiner les outils connectés, ou vous envoyer une demande d’autorisation. ' +
-            'Écrivez par exemple : « Crée une vidéo de 45 secondes… » ou « Connecte CapCut ».');
+          else if (d._status === 501) addMsg('app', 'Cerveau IA non configuré : ' + esc(d.error || 'aucune clé API côté serveur.') +
+            ' Votre demande n’a pas été traitée par un fournisseur. Je peux déjà préparer une création vidéo ou combiner les outils connectés.');
+          else addMsg('app', 'Le fournisseur IA a refusé ou répondu de façon invalide. Votre demande n’a pas été traitée, aucune nouvelle tentative automatique.');
         })
         .catch(function(){
           waiting.remove();
-          addMsg('app', 'Bien reçu. Je peux préparer une création vidéo (texte ou image), combiner les outils connectés, ' +
-            'ou vous envoyer une demande d’autorisation pour connecter une application.');
+          addMsg('app', 'Serveur inaccessible : le cerveau IA n’a pas reçu votre demande. ' +
+            'Les plans locaux et les Connecteurs restent disponibles.');
         });
     }
   }
@@ -199,7 +199,7 @@
 
   function checkPixverseApi(){
     var el = $('pixverseApiStatus'); if (!el || !window.fetch) return;
-    fetch('api/connectors/pixverse/balance').then(function(r){ return r.json(); })
+    fetch('api/connectors/pixverse/balance').then(function(r){ return r.json().then(function(d){ d._status = r.status; return d; }); })
       .then(function(d){
         el.textContent = d.api_connected ? 'connectée et vérifiée' : 'non connectée';
       }).catch(function(){ el.textContent = 'non connectée'; });
