@@ -336,7 +336,7 @@
       fetch('https://connecteur-cerveau.timonmuhindo1.workers.dev/api/chat/status').then(function(r){ return r.json(); }).then(function(st){
         waiting.remove();
         if (st.state !== 'configured_untested') { localReply(text); return; }
-        askSendConfirmation(text);
+        sendToProvider(text, chatContext(text));
       }).catch(function(){
         waiting.remove();
         localReply(text);
