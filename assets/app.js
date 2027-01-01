@@ -58,7 +58,7 @@
 
 
   // ---- Chat type Muse : écrire, importer avec +, demander une connexion ----
-  var attachment = null; // {file, url, kind}
+  var attachments = []; // {file, url, kind}
   var chatBox = $('chatMessages');
 
   var conversations = [], activeId = null, history = [];
@@ -115,27 +115,43 @@
   });
 
   $('attachButton').addEventListener('click', function () { $('attachInput').click(); });
+  function renderAttachments(){
+    $('attachmentPreview').innerHTML = attachments.map(function(a, i){
+      return '<div class="attachitem">' +
+        (a.kind === 'video'
+          ? '<video src="' + a.url + '" controls muted playsinline></video>'
+          : '<img src="' + a.url + '" alt="Image importée">') +
+        '<p class="meta">' + esc(a.file.name) + ' — sur votre téléphone seulement, rien n’est envoyé.</p>' +
+        '<button type="button" data-remove-attach="' + i + '">Retirer</button></div>';
+    }).join('') + (attachments.length > 1
+      ? '<button type="button" data-clear-attach="1">Tout retirer</button>' : '');
+  }
+  function clearAttachments(){
+    attachments.forEach(function(a){ URL.revokeObjectURL(a.url); });
+    attachments = []; renderAttachments();
+  }
+  $('attachmentPreview').addEventListener('click', function(ev){
+    var rm = ev.target.closest('[data-remove-attach]');
+    if (rm) {
+      var a = attachments.splice(Number(rm.getAttribute('data-remove-attach')), 1)[0];
+      if (a) URL.revokeObjectURL(a.url);
+      renderAttachments(); return;
+    }
+    if (ev.target.closest('[data-clear-attach]')) clearAttachments();
+  });
   $('attachInput').addEventListener('change', function () {
-    var file = this.files && this.files[0];
-    if (!file) return;
-    var kind = file.type.indexOf('video') === 0 ? 'video' : 'image';
-    attachment = { file: file, url: URL.createObjectURL(file), kind: kind };
-    $('attachmentPreview').innerHTML =
-      (kind === 'video'
-        ? '<video src="' + attachment.url + '" controls muted playsinline></video>'
-        : '<img src="' + attachment.url + '" alt="Image importée">') +
-      '<p class="meta">' + esc(file.name) + ' — lu sur votre téléphone seulement, rien n’est envoyé.</p>';
-    if (kind === 'image') $('chatMode').value = 'image';
-    var probe = document.createElement(kind === 'video' ? 'video' : 'img');
-    probe.onloadedmetadata = probe.onload = function () {
-      var info = kind === 'video'
-        ? 'Vidéo lue : ' + Math.round(probe.duration || 0) + ' secondes, ' +
-          probe.videoWidth + '×' + probe.videoHeight + '. Dites-moi quoi en faire : la modifier, ou créer une vidéo à partir d’elle.'
-        : 'Image lue : ' + probe.naturalWidth + '×' + probe.naturalHeight +
-          '. Écrivez l’instruction, je préparerai la vidéo à partir de cette image seulement.';
-      addMsg('app', esc(info));
-    };
-    probe.src = attachment.url;
+    var files = Array.prototype.slice.call(this.files || []);
+    if (!files.length) return;
+    files.forEach(function(file){
+      if (!/^(image|video)\//.test(file.type)) return;
+      var kind = file.type.indexOf('video') === 0 ? 'video' : 'image';
+      attachments.push({ file: file, url: URL.createObjectURL(file), kind: kind });
+      if (kind === 'image') $('chatMode').value = 'image';
+    });
+    renderAttachments();
+    addMsg('app', attachments.length + ' média(s) joint(s), prévisualisé(s) sur votre téléphone seulement. ' +
+      'Le plan reposera sur le texte que vous écrivez ; aucun média n’est envoyé ni conservé. Dites-moi quoi en faire.');
+    this.value = '';
   });
 
   function authCard(intent) {
