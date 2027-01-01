@@ -65,8 +65,10 @@
   function renderConversationList(){
     var box = $('conversationList'); if (!box) return;
     box.innerHTML = conversations.map(function(c){
-      return '<button type="button" data-conv="' + esc(c.id) + '">' +
-        (c.id === activeId ? '● ' : '') + esc(c.title) + '</button>';
+      return '<div class="convrow"><button type="button" data-conv="' + esc(c.id) + '">' +
+        (c.id === activeId ? '● ' : '') + esc(c.title) + '</button>' +
+        '<button type="button" data-rename="' + esc(c.id) + '" aria-label="Renommer">✎</button>' +
+        '<button type="button" data-delete="' + esc(c.id) + '" aria-label="Supprimer">✕</button></div>';
     }).join('');
   }
   function addMsg(who, html, save) {
@@ -288,6 +290,26 @@
     addMsg('app', 'Nouvelle conversation. Écrivez votre demande ici, ou touchez <strong>+</strong> pour importer une image ou une vidéo.', false);
   });
   $('conversationList').addEventListener('click', function(ev){
+    var ren = ev.target.closest('[data-rename]');
+    if (ren) {
+      var rc = conversations.filter(function(c){ return c.id === ren.getAttribute('data-rename'); })[0];
+      var name = window.prompt('Nouveau nom de la conversation', rc ? rc.title : '');
+      if (rc && name && name.trim()) { rc.title = name.trim().slice(0, 60); saveConversations(); }
+      return;
+    }
+    var del = ev.target.closest('[data-delete]');
+    if (del) {
+      var did = del.getAttribute('data-delete');
+      if (!window.confirm('Supprimer cette conversation sur cet appareil ?')) return;
+      conversations = conversations.filter(function(c){ return c.id !== did; });
+      if (!conversations.length) conversations = [{ id: 'c' + Date.now(), title: 'Conversation 1', history: [] }];
+      if (activeId === did) {
+        activeId = conversations[0].id; history = conversations[0].history || [];
+        chatBox.innerHTML = '';
+        history.forEach(function(m){ addMsg(m.who, m.html, false); });
+      }
+      saveConversations(); return;
+    }
     var b = ev.target.closest('[data-conv]'); if (!b) return;
     saveConversations();
     activeId = b.getAttribute('data-conv');
@@ -299,11 +321,13 @@
   });
   $('clearHistory').addEventListener('click', function(){
     $('menu').hidden = true;
-    if (!window.confirm('Effacer tout l’historique du chat sur cet appareil ? Les connecteurs et les plans sont conservés.')) return;
+    if (!window.confirm('Effacer toutes les conversations sur cet appareil ? Les connecteurs et les plans sont conservés.')) return;
+    conversations = [{ id: 'c' + Date.now(), title: 'Conversation 1', history: [] }];
+    activeId = conversations[0].id;
     history = [];
     saveConversations();
     chatBox.innerHTML = '';
-    addMsg('app', 'Historique du chat effacé sur cet appareil. Les connecteurs et les plans sont conservés.', false);
+    addMsg('app', 'Toutes les conversations ont été effacées sur cet appareil. Les connecteurs et les plans sont conservés.', false);
   });
   $('backToChat').addEventListener('click', function(){
     $('connectorsView').hidden = true; $('chatView').hidden = false;
