@@ -1,1 +1,211 @@
-{"connectors":[{"categories":["video_generation","animation"],"cost":6,"country":"Chine","credits":15,"credits_note":"15 crédits restants après une scène de 5 secondes à 20 crédits","id":"pixverse","integration":"web_account","limitation":"Compte web connecté. API automatique pas encore configurée : aucune génération depuis cette application pour le moment.","name":"PixVerse","quality":8,"speed":7,"status":"connected"},{"categories":["video_generation","animation"],"cost":8,"country":"Chine","credits":0,"credits_note":"0 crédit, essais gratuits épuisés","id":"hailuo","integration":"web_account","limitation":"Connecté, mais aucun crédit : exclu automatiquement par le moteur de sélection.","name":"Hailuo AI","quality":9,"speed":6,"status":"connected"},{"categories":["video_generation","animation"],"cost":7,"country":"États-Unis","credits":0,"credits_note":"0 crédit sur le plan gratuit","id":"pika","integration":"web_account","limitation":"Connecté, mais aucun crédit : exclu automatiquement par le moteur de sélection.","name":"Pika","quality":8,"speed":7,"status":"connected"},{"categories":["video_editing","subtitles","animation"],"cost":3,"country":"Chine","credits":100,"credits_note":"100 crédits gratuits affichés, jusqu'à 580 de plus à réclamer (non réclamés)","id":"capcut","integration":"web_account","limitation":"Compte web connecté pour le montage. API automatique pas encore configurée.","name":"CapCut","quality":8,"speed":8,"status":"connected"},{"categories":["image_generation","animation"],"cost":6,"country":"Australie","credits":null,"credits_note":"Solde non vérifié : connexion bloquée sur vérification humaine","id":"leonardo","integration":"web_account","limitation":"Bloqué sur vérification humaine le 2026-12-31 : exclu automatiquement par le moteur de sélection.","name":"Leonardo AI","quality":9,"speed":7,"status":"blocked"}],"note":"Soldes vérifiés le 2026-12-31. Aucune clé API dans ce fichier. Les comptes web connectés ne sont pas encore des intégrations API automatiques.","verified_at":"2026-12-31"}
+{
+  "connectors": [
+    {
+      "categories": [
+        "video_generation",
+        "animation"
+      ],
+      "cost": 6,
+      "country": "Chine",
+      "credits": 3,
+      "credits_note": "3 crédits restants le 2027-01-01 après les scènes finales de Fraise Partie 2 (30 crédits quotidiens gratuits reçus, 32 dépensés)",
+      "id": "pixverse",
+      "integration": "web_account",
+      "limitation": "Compte web connecté. API automatique pas encore configurée : aucune génération depuis cette application pour le moment.",
+      "name": "PixVerse",
+      "quality": 8,
+      "speed": 7,
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "video_generation",
+        "animation"
+      ],
+      "cost": 8,
+      "country": "Chine",
+      "credits": 0,
+      "credits_note": "0 crédit, essais gratuits épuisés",
+      "id": "hailuo",
+      "integration": "web_account",
+      "limitation": "Connecté, mais aucun crédit : exclu automatiquement par le moteur de sélection.",
+      "name": "Hailuo AI",
+      "quality": 9,
+      "speed": 6,
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "video_generation",
+        "animation"
+      ],
+      "cost": 7,
+      "country": "États-Unis",
+      "credits": 0,
+      "credits_note": "0 crédit sur le plan gratuit",
+      "id": "pika",
+      "integration": "web_account",
+      "limitation": "Connecté, mais aucun crédit : exclu automatiquement par le moteur de sélection.",
+      "name": "Pika",
+      "quality": 8,
+      "speed": 7,
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "video_editing",
+        "subtitles",
+        "animation"
+      ],
+      "cost": 3,
+      "country": "Chine",
+      "credits": 100,
+      "credits_note": "100 crédits affichés, jusqu'à 580 à réclamer (non réclamés) ; génération vidéo échouée le 2027-01-01 : Commercial verification failed",
+      "id": "capcut",
+      "integration": "web_account",
+      "limitation": "Compte web connecté. Génération vidéo bloquée par une erreur de vérification le 2027-01-01. API automatique pas encore configurée.",
+      "name": "CapCut",
+      "quality": 8,
+      "speed": 8,
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "image_generation",
+        "animation"
+      ],
+      "cost": 6,
+      "country": "Australie",
+      "credits": null,
+      "credits_note": "Solde non vérifié : connexion bloquée sur vérification humaine",
+      "id": "leonardo",
+      "integration": "web_account",
+      "limitation": "Bloqué sur vérification humaine le 2026-12-31 : exclu automatiquement par le moteur de sélection.",
+      "name": "Leonardo AI",
+      "quality": 9,
+      "speed": 7,
+      "status": "blocked"
+    },
+    {
+      "categories": [
+        "video_generation",
+        "animation"
+      ],
+      "cost": 8,
+      "country": "Chine",
+      "credits": 10,
+      "credits_note": "10 crédits bonus, expiration 2027-01-31 ; génération minimum 12 crédits",
+      "id": "kling",
+      "integration": "web_account",
+      "limitation": "Compte web connecté. API automatique pas encore configurée : aucune génération depuis cette application pour le moment.",
+      "name": "Kling AI",
+      "quality": 9,
+      "speed": 6,
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "video_generation",
+        "animation"
+      ],
+      "cost": 4,
+      "country": "International",
+      "credits": 10,
+      "credits_note": "10 crédits ; modèle Muse AI 0 crédit/10 s mais vérification humaine bloquante",
+      "id": "snapgen",
+      "integration": "web_account",
+      "limitation": "Compte web connecté. API automatique pas encore configurée : aucune génération depuis cette application pour le moment.",
+      "name": "Snapgen AI",
+      "quality": 8,
+      "speed": 7,
+      "status": "blocked"
+    },
+    {
+      "categories": [
+        "video_generation",
+        "animation"
+      ],
+      "cost": 3,
+      "country": "International",
+      "credits": 2,
+      "credits_note": "2 secondes de quota restantes, expiration 2027-01-02",
+      "id": "pavo",
+      "integration": "web_account",
+      "limitation": "Compte web connecté. API automatique pas encore configurée : aucune génération depuis cette application pour le moment.",
+      "name": "Pavo AI",
+      "quality": 8,
+      "speed": 7,
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "video_generation",
+        "animation"
+      ],
+      "cost": 8,
+      "country": "International",
+      "credits": 1,
+      "credits_note": "1 crédit après check-in jour 1 ; scène minimum 20 crédits",
+      "id": "videogrid",
+      "integration": "web_account",
+      "limitation": "Compte web connecté. API automatique pas encore configurée : aucune génération depuis cette application pour le moment.",
+      "name": "Videogrid AI",
+      "quality": 9,
+      "speed": 6,
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "video_generation",
+        "animation"
+      ],
+      "cost": 7,
+      "country": "Chine",
+      "credits": 0,
+      "credits_note": "0 crédit ; génération 15 crédits",
+      "id": "wan",
+      "integration": "web_account",
+      "limitation": "Compte web connecté. API automatique pas encore configurée : aucune génération depuis cette application pour le moment.",
+      "name": "Wan AI",
+      "quality": 8,
+      "speed": 7,
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "video_generation",
+        "animation"
+      ],
+      "cost": 9,
+      "country": "États-Unis",
+      "credits": 0,
+      "credits_note": "0 crédit, paiement demandé pour générer",
+      "id": "runway",
+      "integration": "web_account",
+      "limitation": "Compte web connecté. API automatique pas encore configurée : aucune génération depuis cette application pour le moment.",
+      "name": "Runway",
+      "quality": 9,
+      "speed": 7,
+      "status": "connected"
+    },
+    {
+      "categories": [
+        "video_generation",
+        "animation"
+      ],
+      "cost": 6,
+      "country": "International",
+      "credits": 0,
+      "credits_note": "0 crédit sur le plan gratuit",
+      "id": "faymas",
+      "integration": "web_account",
+      "limitation": "Compte web connecté. API automatique pas encore configurée : aucune génération depuis cette application pour le moment.",
+      "name": "Faymas AI",
+      "quality": 7,
+      "speed": 7,
+      "status": "connected"
+    }
+  ],
+  "note": "Soldes vérifiés le 2027-01-01. Aucune clé API dans ce fichier. Les comptes web connectés ne sont pas encore des intégrations API automatiques.",
+  "verified_at": "2027-01-01"
+}
