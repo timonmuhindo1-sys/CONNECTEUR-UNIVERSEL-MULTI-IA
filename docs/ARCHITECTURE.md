@@ -57,3 +57,13 @@ restrictions des fournisseurs ni dépenser un crédit sans autorisation.
 
 Chaque segment est testé avant d'être déclaré fonctionnel, et les fonctions
 déjà opérationnelles ne sont jamais supprimées lors des mises à jour.
+
+
+## Segments v0.3 (2027-01-01)
+- v0.3.0 interface simple : chat seul, menu ⋯, panneau Connecteurs, combinaison en mode plan.
+- v0.3.1–v0.3.2 vérification PixVerse lecture seule + état API affiché + garde de faisabilité (solde vs minimum réel).
+- v0.3.3–v0.3.4 apparence claire type Muse + historique local (médias jamais conservés).
+- v0.3.5–v0.3.7 chat relié au cerveau, réponses honnêtes, autorisation explicite, confirmation avant envoi.
+- v0.3.8 effacement de l'historique local avec confirmation.
+- v0.3.9 état local du cerveau (désactivé / clé manquante / configuré non testé), aucun appel fournisseur pour l'établir.
+- Limites : aucune génération automatique, aucune clé dans le code, crédits API PixVerse séparés et payants, aucun outil vidéo faisable avec les soldes du 2027-01-01.
