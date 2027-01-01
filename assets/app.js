@@ -139,8 +139,8 @@
     }
     if (ev.target.closest('[data-clear-attach]')) clearAttachments();
   });
-  $('attachInput').addEventListener('change', function () {
-    var files = Array.prototype.slice.call(this.files || []);
+  function addFiles(list) {
+    var files = Array.prototype.slice.call(list || []);
     if (!files.length) return;
     files.forEach(function(file){
       if (!/^(image|video)\//.test(file.type)) return;
@@ -151,7 +151,20 @@
     renderAttachments();
     addMsg('app', attachments.length + ' média(s) joint(s), prévisualisé(s) sur votre téléphone seulement. ' +
       'Le plan reposera sur le texte que vous écrivez ; aucun média n’est envoyé ni conservé. Dites-moi quoi en faire.');
+  }
+  $('attachInput').addEventListener('change', function () {
+    addFiles(this.files);
     this.value = '';
+  });
+  document.addEventListener('paste', function(ev){
+    var files = ev.clipboardData && ev.clipboardData.files;
+    if (files && files.length) { ev.preventDefault(); addFiles(files); }
+  });
+  ['dragover','dragleave','drop'].forEach(function(name){
+    document.addEventListener(name, function(ev){
+      ev.preventDefault();
+      if (name === 'drop' && ev.dataTransfer) addFiles(ev.dataTransfer.files);
+    });
   });
 
   function authCard(intent) {
