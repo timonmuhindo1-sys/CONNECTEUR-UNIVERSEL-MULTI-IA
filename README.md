@@ -111,3 +111,16 @@ dépendance à installer), navigateur moderne (Chrome/Android).
 Non testé : autres systèmes et navigateurs — compatibilité non
 annoncée sans test. Sans clé, sans fournisseur, sans réseau externe
 pour le parcours local.
+
+## Cerveau IA (préparé le 2027-01-01)
+
+Choix : **Google Gemini Flash-Lite**, offre gratuite Google AI Studio
+(environ 500 requêtes/jour relevées en décembre 2026, limites par
+projet, à vérifier dans AI Studio). GitHub Models a été retiré le
+30 juillet 2026 ; Groq gratuit est tombé à environ 100 requêtes/jour.
+
+Branchement : déployer `backend/worker.js` sur Cloudflare Workers
+(gratuit), ajouter le secret `GEMINI_API_KEY` côté serveur seulement,
+puis pointer l'application vers l'adresse du Worker. Aucune clé dans
+le code, aucun paiement sans décision de Timon. La recherche web
+n'est pas incluse dans l'offre gratuite : ne pas la promettre.
