@@ -536,6 +536,15 @@
     addMsg('app', '<strong>Messages favoris (' + favs.length + ')</strong><br>' +
       favs.map(function(f){ return '• ' + esc(f.text.slice(0, 120)); }).join('<br>'));
   });
+  $('privacySheet').addEventListener('click', function(){
+    $('menu').hidden = true;
+    addMsg('app', '<strong>Confidentialité et données</strong><br>' +
+      '• Conservé sur cet appareil : conversations, brouillons, plans, favoris, étiquettes.<br>' +
+      '• Médias joints : éphémères, jamais conservés ni envoyés au fournisseur.<br>' +
+      '• Archives exportées : fichiers que vous gardez vous-même.<br>' +
+      '• Texte au fournisseur IA : seulement si le cerveau est activé côté serveur et après votre confirmation, avec aperçu exact.<br>' +
+      '• Activer un fournisseur peut entraîner des frais selon ses conditions.');
+  });
   $('exportPlan').addEventListener('click', function(){
     $('menu').hidden = true;
     var plans = [];
