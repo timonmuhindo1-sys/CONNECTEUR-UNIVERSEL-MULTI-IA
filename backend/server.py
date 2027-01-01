@@ -141,6 +141,18 @@ def pixverse_balance():
         return None, "Vérification PixVerse refusée ou sans réponse : " + str(exc)[:200]
 
 
+def orchestrator_status():
+    """État local seulement, aucun appel fournisseur, aucune clé révélée."""
+    if os.environ.get("ORCHESTRATOR_ENABLED", "").strip() != "1":
+        return {"state": "disabled",
+                "message": "Cerveau IA désactivé : aucune autorisation explicite côté serveur."}
+    if not os.environ.get("ORCHESTRATOR_API_KEY", "").strip():
+        return {"state": "missing_key",
+                "message": "Cerveau IA activé mais clé API manquante côté serveur."}
+    return {"state": "configured_untested",
+            "message": "Cerveau IA configuré mais non testé : la clé n'est pas vérifiée."}
+
+
 def orchestrator_chat(message):
     """Appelle le cerveau IA configuré côté serveur. Retourne (texte, erreur)."""
     if os.environ.get("ORCHESTRATOR_ENABLED", "").strip() != "1":
@@ -195,6 +207,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(rank(load_connectors(),
                             q.get("category", ["video_generation"])[0],
                             q.get("priority", ["balanced"])[0]))
+        elif url.path == "/api/chat/status":
+            self._json(orchestrator_status())
         elif url.path == "/api/connectors/pixverse/balance":
             data, error = pixverse_balance()
             if error:
