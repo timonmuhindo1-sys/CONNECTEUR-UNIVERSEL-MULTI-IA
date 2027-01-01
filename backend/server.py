@@ -22,6 +22,7 @@ import json
 import math
 import os
 import sqlite3
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
@@ -119,6 +120,24 @@ def db():
     return conn
 
 
+def pixverse_balance():
+    """Vérifie l'authentification API PixVerse sans générer ni dépenser.
+    Clé côté serveur uniquement : PIXVERSE_API_KEY. Les crédits API PixVerse
+    sont séparés des crédits web gratuits et se paient à part."""
+    key = os.environ.get("PIXVERSE_API_KEY", "").strip()
+    if not key:
+        return None, ("API PixVerse non connectée : aucune clé API côté serveur. "
+                      "Les crédits web gratuits ne passent pas dans l'API, "
+                      "dont les crédits se paient à part.")
+    req = Request("https://app-api.pixverse.ai/openapi/v2/account/balance",
+                  headers={"API-KEY": key, "Ai-trace-id": str(uuid.uuid4())})
+    try:
+        with urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8")), None
+    except (URLError, json.JSONDecodeError) as exc:
+        return None, "Vérification PixVerse refusée ou sans réponse : " + str(exc)[:200]
+
+
 def orchestrator_chat(message):
     """Appelle le cerveau IA configuré côté serveur. Retourne (texte, erreur)."""
     key = os.environ.get("ORCHESTRATOR_API_KEY", "").strip()
@@ -170,6 +189,12 @@ class Handler(BaseHTTPRequestHandler):
             self._json(rank(load_connectors(),
                             q.get("category", ["video_generation"])[0],
                             q.get("priority", ["balanced"])[0]))
+        elif url.path == "/api/connectors/pixverse/balance":
+            data, error = pixverse_balance()
+            if error:
+                self._json({"provider": "pixverse", "api_connected": False, "error": error}, 501)
+            else:
+                self._json({"provider": "pixverse", "api_connected": True, "balance": data})
         elif url.path == "/api/plans":
             rows = db().execute("SELECT id, created_at, plan FROM plans ORDER BY id DESC LIMIT 50").fetchall()
             self._json([{"id": r[0], "created_at": r[1], "plan": json.loads(r[2])} for r in rows])
