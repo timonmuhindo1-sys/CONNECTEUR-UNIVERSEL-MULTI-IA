@@ -96,8 +96,9 @@
     box.innerHTML = conversations.slice().sort(function(a,b){ return ((b.pinned?1:0)-(a.pinned?1:0)) || ((a.archived?1:0)-(b.archived?1:0)); }).map(function(c){
       return '<div class="convrow"><button type="button" data-conv="' + esc(c.id) + '">' +
         (c.id === activeId ? '● ' : '') + esc(c.title) +
-        (c.parentId ? ' ↳ branche' : '') + (c.archived ? ' (archivée)' : '') + '</button>' +
+        (c.parentId ? ' ↳ branche' : '') + (c.archived ? ' (archivée)' : '') + (c.tags && c.tags.length ? ' [' + esc(c.tags.join(', ')) + ']' : '') + '</button>' +
         '<button type="button" data-rename="' + esc(c.id) + '" aria-label="Renommer">✎</button>' +
+        '<button type="button" data-tag="' + esc(c.id) + '" aria-label="Étiquettes">#</button>' +
         '<button type="button" data-pin="' + esc(c.id) + '" aria-label="Épingler">' + (c.pinned ? '★' : '☆') + '</button>' +
         '<button type="button" data-archive="' + esc(c.id) + '" aria-label="Archiver">' + (c.archived ? '↩' : '▾') + '</button>' +
         '<button type="button" data-delete="' + esc(c.id) + '" aria-label="Supprimer">✕</button></div>';
@@ -423,6 +424,16 @@
       var rc = conversations.filter(function(c){ return c.id === ren.getAttribute('data-rename'); })[0];
       var name = window.prompt('Nouveau nom de la conversation', rc ? rc.title : '');
       if (rc && name && name.trim()) { rc.title = name.trim().slice(0, 60); saveConversations(); }
+      return;
+    }
+    var tag = ev.target.closest('[data-tag]');
+    if (tag) {
+      var tc = conversations.filter(function(c){ return c.id === tag.getAttribute('data-tag'); })[0];
+      var val = window.prompt('Étiquettes séparées par des virgules', tc && tc.tags ? tc.tags.join(', ') : '');
+      if (tc && val !== null) {
+        tc.tags = val.split(',').map(function(t){ return t.trim().slice(0, 24); }).filter(Boolean).slice(0, 5);
+        saveConversations();
+      }
       return;
     }
     var pin = ev.target.closest('[data-pin]');
