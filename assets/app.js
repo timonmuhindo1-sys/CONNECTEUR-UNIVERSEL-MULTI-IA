@@ -88,7 +88,7 @@
     try {
       localStorage.setItem('cu_conversations', JSON.stringify(conversations));
       localStorage.setItem('cu_active_conversation', activeId);
-    } catch(e) {}
+    } catch(e) { addMsg('app', 'Stockage local plein ou indisponible : rien n’a été supprimé. Exportez un arbre depuis le menu ⋯ pour sauvegarder.'); }
     renderConversationList();
   }
   function renderConversationList(){
