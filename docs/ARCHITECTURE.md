@@ -42,7 +42,10 @@ restrictions des fournisseurs ni dépenser un crédit sans autorisation.
 
 - **v0.1.0 (fait, 2026-12-31)** : catalogue réel, moteur de sélection,
   pipeline en mode plan, interface mobile, backend local, tests.
-- **Segment 2** : première intégration API officielle réelle (un fournisseur,
+- **v0.2.0 (fait, 2026-12-31)** : interface chat type Muse (bouton +,
+  import image/vidéo lu localement, texte ou image vers vidéo en mode plan,
+  carte de demande d'autorisation ouvrant le site officiel du fournisseur).
+- **Segment suivant** : première intégration API officielle réelle (un fournisseur,
   choisi avec Timon), avec garde-crédits et confirmation avant chaque dépense.
 - **Segment 3** : file d'attente, reprise automatique sur remplaçant,
   historique des productions et des coûts.
