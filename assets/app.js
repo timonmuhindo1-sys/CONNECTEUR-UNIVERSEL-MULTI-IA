@@ -396,6 +396,29 @@
     history.forEach(function(m){ addMsg(m.who, m.html, false); });
     saveConversations();
   });
+  $('importConversation').addEventListener('click', function(){ $('importInput').click(); });
+  $('importInput').addEventListener('change', function(){
+    var file = this.files && this.files[0]; this.value = '';
+    if (!file) return;
+    file.text().then(function(txt){
+      var titleMatch = txt.match(/^# (.+)$/m);
+      var title = titleMatch ? titleMatch[1].trim().slice(0, 60) : 'Conversation importée';
+      var parts = txt.split(/\n\*\*(Timon|Application)\*\*\n/);
+      var msgs = [];
+      for (var i = 1; i < parts.length; i += 2) {
+        var body = (parts[i + 1] || '').trim();
+        if (body) msgs.push({ who: parts[i] === 'Timon' ? 'user' : 'app', html: md(body) });
+      }
+      if (!msgs.length) { addMsg('app', 'Fichier non reconnu : aucune conversation importée.'); return; }
+      if (!window.confirm('Importer « ' + title + ' » (' + msgs.length + ' messages) comme nouvelle conversation ?')) return;
+      saveConversations();
+      var c = { id: 'c' + Date.now(), title: title, history: msgs.slice(-60) };
+      conversations.push(c); activeId = c.id; history = c.history;
+      $('menu').hidden = true; chatBox.innerHTML = '';
+      history.forEach(function(m){ addMsg(m.who, m.html, false); });
+      saveConversations();
+    });
+  });
   $('exportConversation').addEventListener('click', function(){
     var cur = conversations.filter(function(c){ return c.id === activeId; })[0];
     var lines = ['# ' + (cur ? cur.title : 'Conversation'), ''];
