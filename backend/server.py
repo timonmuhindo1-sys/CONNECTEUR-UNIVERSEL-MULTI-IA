@@ -153,7 +153,7 @@ def orchestrator_status():
             "message": "Cerveau IA configuré mais non testé : la clé n'est pas vérifiée."}
 
 
-def orchestrator_chat(message):
+def orchestrator_chat(message, context=None):
     """Appelle le cerveau IA configuré côté serveur. Retourne (texte, erreur)."""
     if os.environ.get("ORCHESTRATOR_ENABLED", "").strip() != "1":
         return None, ("Cerveau IA désactivé : aucune autorisation explicite "
@@ -174,8 +174,11 @@ def orchestrator_chat(message):
              "Tu réponds en français simple, tu génères du code quand on te le demande, "
              "et tu combines les outils connectés pour préparer des vidéos de bonne qualité. "
              "Tu ne dépenses jamais de crédits sans les instructions de Timon."},
-            {"role": "user", "content": str(message)[:8000]},
-        ],
+        ] + [
+            {"role": "assistant" if m.get("who") == "app" else "user",
+             "content": str(m.get("text", ""))[:2000]}
+            for m in (context or [])[-10:] if isinstance(m, dict)
+        ] + [{"role": "user", "content": str(message)[:8000]}],
     }).encode("utf-8")
     req = Request(url, data=body, headers={
         "Content-Type": "application/json",
@@ -236,7 +239,7 @@ class Handler(BaseHTTPRequestHandler):
                 payload = json.loads(self.rfile.read(length) or b"{}")
             except json.JSONDecodeError:
                 return self._json({"error": "JSON invalide"}, 400)
-            text, error = orchestrator_chat(payload.get("message", ""))
+            text, error = orchestrator_chat(payload.get("message", ""), payload.get("context"))
             if error:
                 return self._json({"error": error}, 501)
             return self._json({"reply": text})
