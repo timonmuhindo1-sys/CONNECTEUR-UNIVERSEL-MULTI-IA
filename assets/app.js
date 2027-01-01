@@ -504,6 +504,13 @@
     history.forEach(function(m){ addMsg(m.who, m.html, false); });
     saveConversations();
   });
+  $('briefTemplate').addEventListener('click', function(){
+    $('menu').hidden = true;
+    var tpl = 'Crée une vidéo 3D réaliste, verticale 9:16, environ {durée} secondes.\nSujet : {sujet}\nPersonnages : {personnages}\nStyle : {style}\nVoix : française, sous-titres français.\nFin : {fin}\nNe génère rien sans mon autorisation.';
+    var box = $('input');
+    box.value = (box.value ? box.value + '\n' : '') + tpl;
+    box.focus();
+  });
   $('showFavorites').addEventListener('click', function(){
     var favs = [];
     try { favs = JSON.parse(localStorage.getItem('cu_favorites') || '[]'); } catch(e) {}
