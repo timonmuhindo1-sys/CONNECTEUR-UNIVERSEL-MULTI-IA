@@ -178,6 +178,7 @@ def orchestrator_chat(message, context=None):
             {"role": "assistant" if m.get("who") == "app" else "user",
              "content": str(m.get("text", ""))[:2000]}
             for m in (context or [])[-10:] if isinstance(m, dict)
+            and len(str(m.get("text", ""))) <= 8000
         ] + [{"role": "user", "content": str(message)[:8000]}],
     }).encode("utf-8")
     req = Request(url, data=body, headers={
