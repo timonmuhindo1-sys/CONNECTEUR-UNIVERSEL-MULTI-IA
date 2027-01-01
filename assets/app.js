@@ -113,6 +113,21 @@
     '<br><button type="button" class="chip" data-chip="Crée une vidéo de 45 secondes : une petite grenouille poursuivie par un loup, style néon, sans voix parlée">Créer une vidéo de 45 secondes</button>' +
     '<button type="button" class="chip" data-chip="Connecte PixVerse">Connecter PixVerse</button>');
   chatBox.addEventListener('click', function (ev) {
+    function copyText(txt, btn){
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function(){ btn.textContent = 'Copié'; },
+          function(){ btn.textContent = 'Copie refusée'; });
+      } else { btn.textContent = 'Copie refusée'; }
+    }
+    var cm = ev.target.closest('[data-copy-msg]');
+    if (cm) { copyText(cm.closest('.msg').innerText.replace(/Copier|Reprendre/g, '').trim(), cm); return; }
+    var rm2 = ev.target.closest('[data-reuse-msg]');
+    if (rm2) {
+      $('chatInput').value = rm2.closest('.msg').innerText.replace(/Copier|Reprendre/g, '').trim();
+      $('chatInput').focus(); return;
+    }
+    var cp = ev.target.closest('[data-copy]');
+    if (cp) { copyText(decodeURIComponent(cp.getAttribute('data-copy')), cp); return; }
     var chip = ev.target.closest('[data-chip]');
     if (chip) { $('chatInput').value = chip.getAttribute('data-chip'); sendChat(); }
   });
