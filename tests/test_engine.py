@@ -12,7 +12,7 @@ class SelectionTests(unittest.TestCase):
 
     def test_video_generation_picks_only_tool_with_credits(self):
         r = server.rank(self.connectors, "video_generation")
-        self.assertEqual([e["name"] for e in r["eligible"]], ["PixVerse"])
+        self.assertEqual([e["name"] for e in r["eligible"]], ["Pavo AI", "PixVerse", "Kling AI", "Videogrid AI"])
         reasons = {e["name"]: e["reason"] for e in r["excluded"]}
         self.assertEqual(reasons["Hailuo AI"], "0 crédit")
         self.assertEqual(reasons["Pika"], "0 crédit")
@@ -34,7 +34,7 @@ class SelectionTests(unittest.TestCase):
         self.assertFalse(plan["readyToGenerate"])
         self.assertIn("Voix", plan["blockedSteps"])
         scenes = [s for s in plan["steps"] if s["id"] == "scenes"][0]
-        self.assertEqual(scenes["tool"], "PixVerse")
+        self.assertEqual(scenes["tool"], "Pavo AI")
         editing = [s for s in plan["steps"] if s["id"] == "editing"][0]
         self.assertEqual(editing["tool"], "CapCut")
 
