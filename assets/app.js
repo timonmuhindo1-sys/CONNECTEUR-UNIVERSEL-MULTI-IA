@@ -185,19 +185,20 @@
       });
     }
   }
-  function chatContext() {
+  function chatContext(current) {
     var total = 0, out = [];
     history.slice(-10).forEach(function(m){
       var t = m.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      if (t === current) return;
       if (t && total + t.length <= 8000) { out.push({ who: m.who, text: t }); total += t.length; }
     });
     return out;
   }
   function askSendConfirmation(text) {
-      var ctx = chatContext();
+      var ctx = chatContext(text);
       var confirmDiv = addMsg('app', '<strong>Confirmation avant envoi</strong><br>' +
         (ctx.length ? 'Messages de contexte qui seront envoyés :<br>' +
-          ctx.map(function(m){ return '• ' + esc(m.text.slice(0, 120)); }).join('<br>') + '<br>' : '') +
+          ctx.map(function(m){ return '• ' + esc(m.text); }).join('<br>') + '<br>' : '') +
         'Ce message quittera l’appareil vers le fournisseur IA configuré et peut entraîner des frais selon son tarif. ' +
         'Aucun fichier joint ne sera envoyé.' +
         '<div class="authcard"><button type="button" data-chat-send="1">Oui, envoyer au fournisseur IA</button>' +
