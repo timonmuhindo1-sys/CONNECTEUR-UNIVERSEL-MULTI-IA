@@ -172,6 +172,24 @@
     if (intent.type === 'connect') authCard(intent);
     else if (intent.type === 'video' || attachment) videoPlan(intent.type === 'video' ? intent : { prompt: text, duration: 45 });
     else {
+      var confirmDiv = addMsg('app', '<strong>Confirmation avant envoi</strong><br>' +
+        'Ce message quittera l’appareil vers le fournisseur IA configuré et peut entraîner des frais selon son tarif. ' +
+        'Aucun fichier joint ne sera envoyé.' +
+        '<div class="authcard"><button type="button" data-chat-send="1">Oui, envoyer au fournisseur IA</button>' +
+        '<button type="button" data-chat-cancel="1">Annuler, rester en local</button></div>', false);
+      confirmDiv.addEventListener('click', function(ev){
+        if (ev.target.closest('[data-chat-cancel]')) {
+          confirmDiv.remove();
+          addMsg('app', 'Envoi annulé. Aucun appel externe. Les plans locaux et les Connecteurs restent disponibles.');
+          return;
+        }
+        if (!ev.target.closest('[data-chat-send]')) return;
+        confirmDiv.remove();
+        sendToProvider(text);
+      });
+    }
+  }
+  function sendToProvider(text) {
       var waiting = addMsg('app', '…', false);
       fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: text }) })
@@ -188,7 +206,6 @@
           addMsg('app', 'Serveur inaccessible : le cerveau IA n’a pas reçu votre demande. ' +
             'Les plans locaux et les Connecteurs restent disponibles.');
         });
-    }
   }
   $('sendButton').addEventListener('click', sendChat);
   $('chatInput').addEventListener('keydown', function (ev) {
