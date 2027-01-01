@@ -275,6 +275,9 @@
   }
 
 
+
+  function tryCalc(text){ var m=text.match(/^[\s\d+\-*/().,%]+$/); if(!m||!/[+\-*/]/.test(text)) return null;
+    try{ var v=Function('return ('+text.replace(/,/g,'.')+')')(); return (typeof v==='number'&&isFinite(v))?String(v):null; }catch(e){return null;} }
   function dailyQuota(){ var now=Date.now(); var q; try{q=JSON.parse(localStorage.getItem('cu_daily_quota')||'null')}catch(e){q=null}
     if(!q||now-q.start>=24*60*60*1000){q={start:now,used:0,limit:20};localStorage.setItem('cu_daily_quota',JSON.stringify(q));}
     return q; }
