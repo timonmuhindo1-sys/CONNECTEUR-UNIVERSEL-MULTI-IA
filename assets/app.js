@@ -171,7 +171,24 @@
     var intent = E.parseIntent(text, connectors);
     if (intent.type === 'connect') authCard(intent);
     else if (intent.type === 'video' || attachment) videoPlan(intent.type === 'video' ? intent : { prompt: text, duration: 45 });
-    else addMsg('app', 'Bien reçu. Je peux préparer une création vidéo (texte ou image), ou vous envoyer une demande d’autorisation pour connecter une application. Écrivez par exemple : « Crée une vidéo de 45 secondes… » ou « Connecte CapCut ».');
+    else {
+      var waiting = addMsg('app', '…', false);
+      fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text }) })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          waiting.remove();
+          if (d.reply) addMsg('app', esc(d.reply));
+          else addMsg('app', 'Bien reçu. Le cerveau IA n’est pas encore configuré (aucune clé API côté serveur). ' +
+            'Je peux déjà préparer une création vidéo, combiner les outils connectés, ou vous envoyer une demande d’autorisation. ' +
+            'Écrivez par exemple : « Crée une vidéo de 45 secondes… » ou « Connecte CapCut ».');
+        })
+        .catch(function(){
+          waiting.remove();
+          addMsg('app', 'Bien reçu. Je peux préparer une création vidéo (texte ou image), combiner les outils connectés, ' +
+            'ou vous envoyer une demande d’autorisation pour connecter une application.');
+        });
+    }
   }
   $('sendButton').addEventListener('click', sendChat);
   $('chatInput').addEventListener('keydown', function (ev) {
