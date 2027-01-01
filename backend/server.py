@@ -6,6 +6,13 @@ Endpoints :
   GET  /api/select?category=video_generation&priority=balanced
   POST /api/plan  {"prompt": "...", "duration": 45, "priority": "balanced"}
   GET  /api/plans               historique des plans préparés (SQLite)
+  POST /api/chat  {"message": "..."}  cerveau orchestrateur (API compatible OpenAI)
+
+Cerveau orchestrateur : définir côté serveur ORCHESTRATOR_API_KEY,
+ORCHESTRATOR_API_URL (défaut https://api.openai.com/v1/chat/completions)
+et ORCHESTRATOR_MODEL. Sans clé, /api/chat répond honnêtement 501.
+Aucune API puissante gratuite et sans limite n'existe : les limites sont
+celles du fournisseur choisi par Timon.
 
 Aucun appel vers un fournisseur, aucune génération, aucune clé API ici.
 Les clés futures iront dans des variables d'environnement côté serveur,
@@ -18,6 +25,8 @@ import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
+from urllib.request import Request, urlopen
+from urllib.error import URLError
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "connectors.json"
@@ -110,6 +119,39 @@ def db():
     return conn
 
 
+def orchestrator_chat(message):
+    """Appelle le cerveau IA configuré côté serveur. Retourne (texte, erreur)."""
+    key = os.environ.get("ORCHESTRATOR_API_KEY", "").strip()
+    if not key:
+        return None, ("Cerveau IA non configuré : ajoutez ORCHESTRATOR_API_KEY "
+                      "côté serveur (jamais dans le code). En attendant, le "
+                      "moteur local prépare les plans et les combinaisons.")
+    url = os.environ.get("ORCHESTRATOR_API_URL",
+                         "https://api.openai.com/v1/chat/completions")
+    model = os.environ.get("ORCHESTRATOR_MODEL", "gpt-4o-mini")
+    body = json.dumps({
+        "model": model,
+        "messages": [
+            {"role": "system", "content":
+             "Tu es le cerveau orchestrateur du Connecteur Universel Multi-IA de Timon. "
+             "Tu réponds en français simple, tu génères du code quand on te le demande, "
+             "et tu combines les outils connectés pour préparer des vidéos de bonne qualité. "
+             "Tu ne dépenses jamais de crédits sans les instructions de Timon."},
+            {"role": "user", "content": str(message)[:8000]},
+        ],
+    }).encode("utf-8")
+    req = Request(url, data=body, headers={
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + key,
+    })
+    try:
+        with urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return data["choices"][0]["message"]["content"], None
+    except (URLError, KeyError, IndexError, json.JSONDecodeError) as exc:
+        return None, "Le fournisseur IA a refusé ou n'a pas répondu : " + str(exc)[:200]
+
+
 class Handler(BaseHTTPRequestHandler):
     def _json(self, obj, code=200):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -142,7 +184,18 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": "introuvable"}, 404)
 
     def do_POST(self):
-        if urlparse(self.path).path != "/api/plan":
+        path = urlparse(self.path).path
+        if path == "/api/chat":
+            length = int(self.headers.get("Content-Length") or 0)
+            try:
+                payload = json.loads(self.rfile.read(length) or b"{}")
+            except json.JSONDecodeError:
+                return self._json({"error": "JSON invalide"}, 400)
+            text, error = orchestrator_chat(payload.get("message", ""))
+            if error:
+                return self._json({"error": error}, 501)
+            return self._json({"reply": text})
+        if path != "/api/plan":
             return self._json({"error": "introuvable"}, 404)
         length = int(self.headers.get("Content-Length") or 0)
         try:
