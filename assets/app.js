@@ -504,6 +504,16 @@
     history.forEach(function(m){ addMsg(m.who, m.html, false); });
     saveConversations();
   });
+  $('diagnostic').addEventListener('click', function(){
+    $('menu').hidden = true;
+    fetch('/api/chat/status').then(function(r){ return r.json(); }).then(function(st){
+      addMsg('app', '<strong>Diagnostic local</strong><br>Serveur local : répond.<br>Cerveau IA : ' +
+        esc(st.state || st.status || 'état inconnu') +
+        '<br>Génération vidéo depuis l’application : non disponible (aucune API fournisseur configurée).');
+    }).catch(function(){
+      addMsg('app', '<strong>Diagnostic local</strong><br>Serveur local : ne répond pas ici (page ouverte sans backend).<br>Chat et données locales restent utilisables.<br>Génération vidéo : non disponible.');
+    });
+  });
   $('briefTemplate').addEventListener('click', function(){
     $('menu').hidden = true;
     var tpl = 'Crée une vidéo 3D réaliste, verticale 9:16, environ {durée} secondes.\nSujet : {sujet}\nPersonnages : {personnages}\nStyle : {style}\nVoix : française, sous-titres français.\nFin : {fin}\nNe génère rien sans mon autorisation.';
