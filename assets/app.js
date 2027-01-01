@@ -2,7 +2,7 @@
   'use strict';
   var E = window.OrchestratorEngine;
   var FALLBACK = [
-    {id:'pixverse',name:'PixVerse',country:'Chine',categories:['video_generation','animation'],status:'connected',credits:15,credits_note:'15 crédits restants',quality:8,speed:7,cost:6,limitation:'Compte web connecté. API automatique pas encore configurée.'},
+    {id:'pixverse',name:'PixVerse',country:'Chine',categories:['video_generation','animation'],status:'connected',credits:3,credits_note:'3 crédits restants le 2027-01-01',quality:8,speed:7,cost:6,limitation:'Compte web connecté. API automatique pas encore configurée.'},
     {id:'hailuo',name:'Hailuo AI',country:'Chine',categories:['video_generation','animation'],status:'connected',credits:0,credits_note:'0 crédit',quality:9,speed:6,cost:8,limitation:'Aucun crédit : exclu automatiquement.'},
     {id:'pika',name:'Pika',country:'États-Unis',categories:['video_generation','animation'],status:'connected',credits:0,credits_note:'0 crédit',quality:8,speed:7,cost:7,limitation:'Aucun crédit : exclu automatiquement.'},
     {id:'capcut',name:'CapCut',country:'Chine',categories:['video_editing','subtitles','animation'],status:'connected',credits:100,credits_note:'100 crédits gratuits affichés, jusqu’à 580 à réclamer (non réclamés)',quality:8,speed:8,cost:3,limitation:'Compte web connecté pour le montage. API automatique pas encore configurée.'},
@@ -17,13 +17,6 @@
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function $(id){return document.getElementById(id);}
 
-  function fillCategories(select, withAll) {
-    select.innerHTML = (withAll ? '<option value="">Toutes les catégories</option>' : '') +
-      Object.keys(E.CATEGORIES).map(function(k){return '<option value="'+k+'">'+esc(E.CATEGORIES[k])+'</option>';}).join('');
-  }
-  fillCategories($('filterCategory'), true);
-  fillCategories($('taskCategory'), false);
-  fillCategories($('newCategory'), false);
 
   function statusBadge(c){
     if (c.status==='blocked') return '<span class="badge bad">Bloqué</span>';
@@ -32,98 +25,19 @@
     return '<span class="badge ok">Connecté</span>';
   }
 
-  function renderStats(){
-    var connected = connectors.filter(function(c){return c.status==='connected';}).length;
-    var usable = connectors.filter(function(c){return E.isEligible(c,null);}).length;
-    var credits = connectors.reduce(function(sum,c){return sum+(c.credits||0);},0);
-    $('stats').innerHTML =
-      '<div class="card"><b>'+connectors.length+'</b><span>outils au catalogue</span></div>'+
-      '<div class="card"><b>'+connected+'</b><span>comptes connectés</span></div>'+
-      '<div class="card"><b>'+usable+'</b><span>utilisables (avec crédits)</span></div>'+
-      '<div class="card"><b>'+credits+'</b><span>crédits connus au total</span></div>';
-  }
 
   function renderCatalogue(){
-    var q = $('search').value.toLowerCase(), cat = $('filterCategory').value, st = $('filterStatus').value;
-    var list = connectors.filter(function(c){
-      return (!q || c.name.toLowerCase().indexOf(q)>-1) &&
-             (!cat || c.categories.indexOf(cat)>-1) &&
-             (!st || c.status===st);
-    });
-    $('catalogue').innerHTML = list.length ? list.map(function(c){
+    $('catalogue').innerHTML = connectors.map(function(c){
+      var url = E.PROVIDER_URLS[c.id];
       return '<article class="tool"><h3>'+esc(c.name)+statusBadge(c)+'</h3>'+
-        '<p class="meta">'+esc(c.country||'Pays non indiqué')+' — '+
-        c.categories.map(function(k){return esc(E.CATEGORIES[k]||k);}).join(', ')+'</p>'+
         '<p class="credits">'+esc(c.credits_note || ((c.credits==null?'Crédits non vérifiés':c.credits+' crédits')))+'</p>'+
-        '<p class="limit">'+esc(c.limitation||'')+'</p></article>';
-    }).join('') : '<p class="meta">Aucun outil ne correspond à ce filtre.</p>';
+        (url ? '<button type="button" data-connect="'+esc(url)+'">Connecter '+esc(c.name)+'</button>' : '')+
+        '</article>';
+    }).join('');
   }
 
-  function render(){ renderStats(); renderCatalogue(); }
-  ['search','filterCategory','filterStatus'].forEach(function(id){
-    $(id).addEventListener('input', renderCatalogue);
-    $(id).addEventListener('change', renderCatalogue);
-  });
+  function render(){ renderCatalogue(); }
 
-  $('runSelection').addEventListener('click', function(){
-    var cat = $('taskCategory').value, prio = $('priority').value;
-    var r = E.rank(connectors, cat, prio);
-    var html = '<div class="result"><h3>'+esc(E.CATEGORIES[cat])+'</h3>';
-    if (r.eligible.length) {
-      html += '<p>Meilleur outil : <strong>'+esc(r.eligible[0].connector.name)+'</strong> ('+
-        r.eligible[0].connector.credits+' crédits, score '+r.eligible[0].score+')</p><ol>'+
-        r.eligible.map(function(e){return '<li>'+esc(e.connector.name)+' — score '+e.score+', '+e.connector.credits+' crédits</li>';}).join('')+'</ol>';
-    } else {
-      html += '<p>Aucun outil utilisable pour cette tâche avec les crédits actuels. Rien ne sera généré.</p>';
-    }
-    if (r.excluded.length) {
-      html += '<p class="excluded">Exclus automatiquement :</p><ul>'+
-        r.excluded.map(function(e){return '<li>'+esc(e.connector.name)+' : '+esc(e.reason)+'</li>';}).join('')+'</ul>';
-    }
-    $('selectionResult').innerHTML = html + '</div>';
-  });
-
-  $('runPlan').addEventListener('click', function(){
-    var plan = E.planVideo(connectors, {
-      prompt: $('prompt').value,
-      duration: parseInt($('duration').value, 10) || 45,
-      priority: $('priority').value
-    });
-    try { localStorage.setItem('cu_last_plan', JSON.stringify(plan)); } catch(e){}
-    var html = '<div class="result"><h3>Plan préparé — rien n’a été généré</h3>'+
-      '<p class="meta">Durée : '+plan.durationSeconds+' s, '+plan.scenes+' scènes de '+plan.sceneSeconds+' s.</p><ol>'+
-      plan.steps.map(function(s){
-        return '<li><strong>'+esc(s.label)+'</strong> : '+
-          (s.tool ? esc(s.tool)+' ('+s.toolCredits+' crédits connus)' +
-            (s.fallbacks.length ? ' — remplaçant : '+s.fallbacks.map(esc).join(', ') : '')
-                  : '<span class="excluded">aucun outil disponible</span>')+
-          '<br><span class="meta">'+esc(s.note)+'</span></li>';
-      }).join('')+'</ol>'+
-      (plan.readyToGenerate
-        ? '<p>Toutes les étapes ont un outil. La génération attendra vos instructions.</p>'
-        : '<p class="excluded">Étapes sans outil disponible : '+plan.blockedSteps.map(esc).join(' ; ')+'.</p>')+
-      '<p class="meta">'+esc(plan.creditGuard)+'</p></div>';
-    $('planResult').innerHTML = html;
-  });
-
-  $('addForm').addEventListener('submit', function(ev){
-    ev.preventDefault();
-    var name = $('newName').value.trim(); if (!name) return;
-    var c = { id:'custom-'+Date.now(), name:name, country:$('newCountry').value.trim(),
-      categories:[$('newCategory').value], status:'not_connected',
-      credits: parseInt($('newCredits').value,10)||0,
-      credits_note:'Ajouté manuellement, connexion à faire',
-      quality:5, speed:5, cost:5,
-      limitation:'Pas encore connecté : exclu du choix automatique jusqu’à la connexion réelle.' };
-    connectors.push(c);
-    try {
-      var saved = JSON.parse(localStorage.getItem('cu_custom_connectors')||'[]');
-      saved.push(c); localStorage.setItem('cu_custom_connectors', JSON.stringify(saved));
-    } catch(e){}
-    $('addMessage').textContent = name + ' ajouté au catalogue de cet appareil. Il reste à le connecter pour de vrai.';
-    ev.target.reset(); $('newCredits').value = 0;
-    render();
-  });
 
   // ---- Chat type Muse : écrire, importer avec +, demander une connexion ----
   var attachment = null; // {file, url, kind}
@@ -185,7 +99,7 @@
       '<div class="authcard">' +
       (url
         ? '<button type="button" data-auth-open="' + esc(url) + '">Autoriser la connexion à ' + esc(intent.name) + '</button>'
-        : '<p class="meta">Site officiel non connu pour cette application : ajoutez-la d’abord au catalogue ci-dessous, puis je préparerai sa connexion.</p>') +
+        : '<p class="meta">Site officiel non connu pour cette application : je préparerai sa connexion dans le panneau Connecteurs (menu ⋯ en haut à droite).</p>') +
       '<button type="button" data-auth-done="1">J’ai terminé l’autorisation</button></div>');
     div.addEventListener('click', function (ev) {
       var open = ev.target.closest('[data-auth-open]');
@@ -213,7 +127,7 @@
       addMsg('app', 'Mode « image seulement » choisi, mais aucune image importée. Touchez <strong>+</strong> et choisissez une image, puis renvoyez votre instruction.');
       return;
     }
-    var plan = E.planVideo(connectors, { prompt: intent.prompt, duration: intent.duration, priority: $('priority').value });
+    var plan = E.planVideo(connectors, { prompt: intent.prompt, duration: intent.duration, priority: 'balanced' });
     try { localStorage.setItem('cu_last_plan', JSON.stringify(plan)); } catch (e) {}
     var lines = plan.steps.map(function (s) {
       return '• ' + s.label + ' : ' + (s.tool ? s.tool : 'aucun outil disponible');
@@ -254,6 +168,30 @@
   $('sendButton').addEventListener('click', sendChat);
   $('chatInput').addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); sendChat(); }
+  });
+
+
+  // Menu 3 points en haut à droite -> panneau Connecteurs
+  $('menuButton').addEventListener('click', function(){
+    var m = $('menu'); m.hidden = !m.hidden;
+    $('menuButton').setAttribute('aria-expanded', String(!m.hidden));
+  });
+  $('openConnectors').addEventListener('click', function(){
+    $('menu').hidden = true; $('chatView').hidden = true; $('connectorsView').hidden = false; render();
+  });
+  $('backToChat').addEventListener('click', function(){
+    $('connectorsView').hidden = true; $('chatView').hidden = false;
+  });
+  $('catalogue').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-connect]');
+    if (b) window.open(b.getAttribute('data-connect'), '_blank');
+  });
+  $('combineButton').addEventListener('click', function(){
+    var plan = E.planVideo(connectors, { prompt: 'combinaison des outils connectés', duration: 40, priority: 'balanced' });
+    $('combineResult').innerHTML = '<div class="result"><h3>Combinaison préparée — rien n’a été généré</h3><ol>' +
+      plan.steps.map(function(st){
+        return '<li><strong>'+esc(st.label)+'</strong> : '+(st.tool ? esc(st.tool) : '<span class="excluded">aucun outil disponible</span>')+'</li>';
+      }).join('') + '</ol><p class="meta">'+esc(plan.creditGuard)+'</p></div>';
   });
 
   // Catalogue officiel du dépôt quand il est accessible (même origine).
