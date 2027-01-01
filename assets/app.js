@@ -333,7 +333,7 @@
     else if (intent.type === 'video' || attachments.length) videoPlan(intent.type === 'video' ? intent : { prompt: text, duration: 45 });
     else {
       var waiting = addMsg('app', '…', false);
-      fetch('api/chat/status').then(function(r){ return r.json(); }).then(function(st){
+      fetch('https://connecteur-cerveau.timonmuhindo1.workers.dev/api/chat/status').then(function(r){ return r.json(); }).then(function(st){
         waiting.remove();
         if (st.state !== 'configured_untested') { localReply(text); return; }
         askSendConfirmation(text);
@@ -391,7 +391,7 @@
   }
   function sendToProvider(text, ctx) {
       var waiting = addMsg('app', '…', false);
-      fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      fetch('https://connecteur-cerveau.timonmuhindo1.workers.dev/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: text, context: ctx || [] }) })
         .then(function(r){ return r.json().then(function(d){ d._status = r.status; return d; }); })
         .then(function(d){
@@ -529,7 +529,7 @@
   });
   $('diagnostic').addEventListener('click', function(){
     $('menu').hidden = true;
-    fetch('/api/chat/status').then(function(r){ return r.json(); }).then(function(st){
+    fetch('https://connecteur-cerveau.timonmuhindo1.workers.dev/api/chat/status').then(function(r){ return r.json(); }).then(function(st){
       addMsg('app', '<strong>Diagnostic local</strong><br>Serveur local : répond.<br>Cerveau IA : ' +
         esc(st.state || st.status || 'état inconnu') +
         '<br>Génération vidéo depuis l’application : non disponible (aucune API fournisseur configurée).');
