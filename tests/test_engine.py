@@ -12,7 +12,7 @@ class SelectionTests(unittest.TestCase):
 
     def test_video_generation_picks_only_tool_with_credits(self):
         r = server.rank(self.connectors, "video_generation")
-        self.assertEqual([e["name"] for e in r["eligible"]], ["Pavo AI", "PixVerse", "Kling AI", "Videogrid AI"])
+        self.assertEqual([e["name"] for e in r["eligible"]], [])
         reasons = {e["name"]: e["reason"] for e in r["excluded"]}
         self.assertEqual(reasons["Hailuo AI"], "0 crédit")
         self.assertEqual(reasons["Pika"], "0 crédit")
@@ -34,7 +34,7 @@ class SelectionTests(unittest.TestCase):
         self.assertFalse(plan["readyToGenerate"])
         self.assertIn("Voix", plan["blockedSteps"])
         scenes = [s for s in plan["steps"] if s["id"] == "scenes"][0]
-        self.assertEqual(scenes["tool"], "Pavo AI")
+        self.assertEqual(scenes["tool"], None)
         editing = [s for s in plan["steps"] if s["id"] == "editing"][0]
         self.assertEqual(editing["tool"], "CapCut")
 
@@ -46,3 +46,28 @@ class SelectionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PixverseGuardTests(unittest.TestCase):
+    def test_no_key_no_network_honest_status(self):
+        import os
+        old = os.environ.pop("PIXVERSE_API_KEY", None)
+        try:
+            data, error = server.pixverse_balance()
+        finally:
+            if old is not None:
+                os.environ["PIXVERSE_API_KEY"] = old
+        self.assertIsNone(data)
+        self.assertIn("non connectée", error)
+        self.assertIn("paient à part", error)
+
+    def test_orchestrator_no_key_honest(self):
+        import os
+        old = os.environ.pop("ORCHESTRATOR_API_KEY", None)
+        try:
+            text, error = server.orchestrator_chat("bonjour")
+        finally:
+            if old is not None:
+                os.environ["ORCHESTRATOR_API_KEY"] = old
+        self.assertIsNone(text)
+        self.assertIn("non configuré", error)

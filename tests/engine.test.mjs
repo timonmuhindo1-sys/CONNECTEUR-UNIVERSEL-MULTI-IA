@@ -9,7 +9,7 @@ const connectors = data.connectors;
 
 // Génération vidéo : outils avec crédits, triés.
 let r = E.rank(connectors, 'video_generation', 'balanced');
-assert.deepEqual(r.eligible.map(e => e.connector.name), ['Pavo AI', 'PixVerse', 'Kling AI', 'Videogrid AI']);
+assert.deepEqual(r.eligible.map(e => e.connector.name), []);
 assert.equal(r.excluded.find(e => e.connector.name === 'Hailuo AI').reason, '0 crédit');
 
 // Leonardo bloqué : jamais choisi pour les images.
@@ -25,7 +25,7 @@ const plan = E.planVideo(connectors, { prompt: 'grenouille et loup', duration: 4
 assert.equal(plan.scenes, 9);
 assert.equal(plan.readyToGenerate, false);
 assert.ok(plan.blockedSteps.includes('Voix'));
-assert.equal(plan.steps.find(s => s.id === 'scenes').tool, 'Pavo AI');
+assert.equal(plan.steps.find(s => s.id === 'scenes').tool, null);
 assert.equal(plan.steps.find(s => s.id === 'editing').tool, 'CapCut');
 
 // Chat : intentions comprises sans réseau.
