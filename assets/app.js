@@ -93,11 +93,12 @@
   }
   function renderConversationList(){
     var box = $('conversationList'); if (!box) return;
-    box.innerHTML = conversations.slice().sort(function(a,b){ return (a.archived?1:0)-(b.archived?1:0); }).map(function(c){
+    box.innerHTML = conversations.slice().sort(function(a,b){ return ((b.pinned?1:0)-(a.pinned?1:0)) || ((a.archived?1:0)-(b.archived?1:0)); }).map(function(c){
       return '<div class="convrow"><button type="button" data-conv="' + esc(c.id) + '">' +
         (c.id === activeId ? '● ' : '') + esc(c.title) +
         (c.parentId ? ' ↳ branche' : '') + (c.archived ? ' (archivée)' : '') + '</button>' +
         '<button type="button" data-rename="' + esc(c.id) + '" aria-label="Renommer">✎</button>' +
+        '<button type="button" data-pin="' + esc(c.id) + '" aria-label="Épingler">' + (c.pinned ? '★' : '☆') + '</button>' +
         '<button type="button" data-archive="' + esc(c.id) + '" aria-label="Archiver">' + (c.archived ? '↩' : '▾') + '</button>' +
         '<button type="button" data-delete="' + esc(c.id) + '" aria-label="Supprimer">✕</button></div>';
     }).join('');
@@ -422,6 +423,12 @@
       var rc = conversations.filter(function(c){ return c.id === ren.getAttribute('data-rename'); })[0];
       var name = window.prompt('Nouveau nom de la conversation', rc ? rc.title : '');
       if (rc && name && name.trim()) { rc.title = name.trim().slice(0, 60); saveConversations(); }
+      return;
+    }
+    var pin = ev.target.closest('[data-pin]');
+    if (pin) {
+      var pc = conversations.filter(function(c){ return c.id === pin.getAttribute('data-pin'); })[0];
+      if (pc) { pc.pinned = !pc.pinned; saveConversations(); }
       return;
     }
     var arc = ev.target.closest('[data-archive]');
