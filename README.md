@@ -5,6 +5,10 @@ moteur de sélection automatique et pipeline vidéo, développée par segments
 testables. **Aucune génération et aucun crédit dépensé sans les instructions
 de Timon. Aucune clé API dans le code.**
 
+## Version 0.3.0 — interface simple (1er janvier 2027)
+
+Accueil = chat seul, comme Muse. Menu ⋯ en haut à droite → Connecteurs : applications disponibles à connecter directement (site officiel), puis bouton « Combiner les outils connectés ». Backend prêt pour un cerveau orchestrateur via API compatible OpenAI (ORCHESTRATOR_API_KEY côté serveur uniquement ; sans clé, réponse honnête 501). Aucune API puissante gratuite et sans limite n'existe.
+
 ## Version 0.2.1 — catalogue à jour (1er janvier 2027)
 
 12 outils réels vérifiés avec leurs soldes du 2027-01-01 : PixVerse (3 crédits), Kling AI (10), Snapgen AI (10, vérification bloquante), Pavo AI (2 s), Videogrid AI (1), CapCut (100), Hailuo/Pika/Wan/Runway/Faymas (0), Leonardo (bloqué). Aucune clé API, aucune génération depuis l'application pour le moment.

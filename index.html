@@ -3,23 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connecteur Universel Multi-IA — v0.2.1</title>
+<title>Connecteur Universel Multi-IA — v0.3.0</title>
 <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
 <header>
   <div class="logo" aria-hidden="true">CU</div>
-  <div>
-    <h1>Connecteur Universel Multi-IA</h1>
-    <p>Version 0.2.1 — écrivez directement dans le chat, comme ici avec Tristan. Aucune génération, aucun crédit dépensé sans vos instructions.</p>
-  </div>
+  <div class="title"><h1>Connecteur Universel</h1></div>
+  <button id="menuButton" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false">⋯</button>
+  <nav id="menu" hidden>
+    <button id="openConnectors" type="button">Connecteurs</button>
+  </nav>
 </header>
 
-<section class="cards" id="stats" aria-label="Résumé"></section>
-
-<section aria-label="Chat">
-  <h2>Chat</h2>
-  <p class="hint">Écrivez votre demande. Touchez <strong>+</strong> pour importer une image ou une vidéo à lire ou à modifier. Exemples : « Crée une vidéo de 45 secondes… », « Connecte PixVerse ».</p>
+<main id="chatView" aria-label="Chat">
   <div id="chatMessages" aria-live="polite"></div>
   <div id="attachmentPreview"></div>
   <div class="composer">
@@ -28,74 +25,23 @@
     <textarea id="chatInput" rows="2" placeholder="Écrivez ici…"></textarea>
     <button id="sendButton" type="button">Envoyer</button>
   </div>
-  <div class="filters">
-    <select id="chatMode" aria-label="Mode de création">
-      <option value="text">Création vidéo à partir de texte</option>
-      <option value="image">Création vidéo à partir d'image seulement</option>
-    </select>
-  </div>
-</section>
+  <select id="chatMode" aria-label="Mode de création">
+    <option value="text">Création vidéo à partir de texte</option>
+    <option value="image">Création vidéo à partir d'image seulement</option>
+  </select>
+</main>
 
-<section>
-  <h2>Catalogue des outils</h2>
-  <p class="hint">Soldes vérifiés le 31 décembre 2026. Un outil à 0 crédit ou bloqué est exclu automatiquement.</p>
-  <div class="filters">
-    <input id="search" type="search" placeholder="Chercher un outil…" aria-label="Chercher un outil">
-    <select id="filterCategory" aria-label="Filtrer par catégorie"></select>
-    <select id="filterStatus" aria-label="Filtrer par état">
-      <option value="">Tous les états</option>
-      <option value="connected">Connecté</option>
-      <option value="blocked">Bloqué</option>
-      <option value="not_connected">Non connecté</option>
-    </select>
-  </div>
+<section id="connectorsView" hidden aria-label="Connecteurs">
+  <button id="backToChat" type="button">← Retour au chat</button>
+  <h2>Connecteurs</h2>
+  <p class="hint">Touchez « Connecter » pour ouvrir le site officiel de l'application et autoriser vous-même. Une fois les applications connectées, touchez « Combiner les outils connectés » : le moteur choisit les meilleurs outils selon leurs crédits réels et prépare la combinaison. Aucune génération, aucun crédit dépensé sans vos instructions.</p>
   <div id="catalogue"></div>
-</section>
-
-<section>
-  <h2>Moteur de sélection</h2>
-  <p class="hint">Choisissez une tâche : le moteur classe les outils utilisables et explique les exclusions.</p>
-  <div class="filters">
-    <select id="taskCategory" aria-label="Tâche"></select>
-    <select id="priority" aria-label="Priorité">
-      <option value="balanced">Équilibré</option>
-      <option value="quality">Qualité d’abord</option>
-      <option value="cost">Coût d’abord</option>
-      <option value="speed">Vitesse d’abord</option>
-    </select>
-    <button id="runSelection" type="button">Choisir le meilleur outil</button>
-  </div>
-  <div id="selectionResult" aria-live="polite"></div>
-</section>
-
-<section>
-  <h2>Pipeline vidéo (plan seulement)</h2>
-  <p class="hint">Décrivez la vidéo : le moteur prépare le plan complet, étape par étape. Il ne génère rien.</p>
-  <label>Votre instruction
-    <textarea id="prompt" rows="3" placeholder="Ex. : une petite grenouille poursuivie par un loup, style néon, sans voix parlée"></textarea>
-  </label>
-  <label>Durée voulue (secondes)
-    <input id="duration" type="number" min="5" max="600" step="5" value="45">
-  </label>
-  <button id="runPlan" type="button">Préparer le plan (sans générer)</button>
-  <div id="planResult" aria-live="polite"></div>
-</section>
-
-<section>
-  <h2>Ajouter un connecteur</h2>
-  <p class="hint">Ajouté au catalogue de cet appareil seulement. Ne mettez jamais une clé API ici.</p>
-  <form id="addForm">
-    <label>Nom <input id="newName" required maxlength="60"></label>
-    <label>Pays <input id="newCountry" maxlength="60" placeholder="Ex. : Japon"></label>
-    <label>Catégorie <select id="newCategory"></select></label>
-    <label>Crédits connus <input id="newCredits" type="number" min="0" step="1" value="0"></label>
-    <button type="submit">Ajouter au catalogue</button>
-  </form>
-  <p id="addMessage" aria-live="polite"></p>
+  <button id="combineButton" type="button">Combiner les outils connectés</button>
+  <div id="combineResult" aria-live="polite"></div>
 </section>
 
 <footer>
-  <p>Limites honnêtes de cette version : les comptes web sont connectés, mais les API automatiques ne sont pas encore configurées. Cette application prépare et choisit ; elle ne génère pas encore de vidéo.</p>
+  <p>Limite honnête : les comptes web sont connectés, mais les API automatiques des fournisseurs ne sont pas encore configurées. L'application choisit et combine en mode plan ; elle ne génère pas encore de vidéo directement.</p>
 </footer>
 
 <script src="assets/engine.js"></script>
