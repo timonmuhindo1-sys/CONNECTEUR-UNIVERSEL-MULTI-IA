@@ -59,3 +59,7 @@ footer{padding:10px 16px 18px;max-width:760px;margin:0 auto;color:var(--muted);f
 
 .msg .actions{display:none}
 .msg:active .actions,.msg:focus-within .actions{display:flex}
+.msg .actions{display:none!important}
+#modeSelect,.mode-select,select{display:none!important}
+footer,.limit-note,.honest-limit{display:none!important}
+body{background:#f7f7f5}
