@@ -52,7 +52,8 @@
     chatBox.appendChild(div);
     div.scrollIntoView({ behavior: 'smooth', block: 'end' });
     if (save !== false && html.indexOf('data-chip') === -1 && html.indexOf('authcard') === -1) {
-      history.push({ who: who, html: html });
+      var safe = html.replace(/<(img|video)[\s\S]*?(?:>|<\/video>)/g, '[média local joint, non conservé]');
+      history.push({ who: who, html: safe });
       history = history.slice(-60);
       try { localStorage.setItem('cu_chat_history', JSON.stringify(history)); } catch(e) {}
     }
@@ -229,6 +230,14 @@
   });
   $('openConnectors').addEventListener('click', function(){
     $('menu').hidden = true; $('chatView').hidden = true; $('connectorsView').hidden = false; render(); checkPixverseApi();
+  });
+  $('clearHistory').addEventListener('click', function(){
+    $('menu').hidden = true;
+    if (!window.confirm('Effacer tout l’historique du chat sur cet appareil ? Les connecteurs et les plans sont conservés.')) return;
+    history = [];
+    try { localStorage.removeItem('cu_chat_history'); } catch(e) {}
+    chatBox.innerHTML = '';
+    addMsg('app', 'Historique du chat effacé sur cet appareil. Les connecteurs et les plans sont conservés.', false);
   });
   $('backToChat').addEventListener('click', function(){
     $('connectorsView').hidden = true; $('chatView').hidden = false;
