@@ -173,6 +173,19 @@
     if (intent.type === 'connect') authCard(intent);
     else if (intent.type === 'video' || attachment) videoPlan(intent.type === 'video' ? intent : { prompt: text, duration: 45 });
     else {
+      fetch('api/chat/status').then(function(r){ return r.json(); }).then(function(st){
+        if (st.state !== 'configured_untested') {
+          addMsg('app', esc(st.message || 'Cerveau IA non configuré.') +
+            ' Votre message n’a pas été envoyé. Options locales : préparer une vidéo, combiner les outils connectés, ou ouvrir les Connecteurs (menu ⋯).');
+          return;
+        }
+        askSendConfirmation(text);
+      }).catch(function(){
+        addMsg('app', 'Serveur inaccessible : impossible de vérifier la configuration du cerveau IA. Votre message n’a pas été envoyé.');
+      });
+    }
+  }
+  function askSendConfirmation(text) {
       var confirmDiv = addMsg('app', '<strong>Confirmation avant envoi</strong><br>' +
         'Ce message quittera l’appareil vers le fournisseur IA configuré et peut entraîner des frais selon son tarif. ' +
         'Aucun fichier joint ne sera envoyé.' +
@@ -188,7 +201,6 @@
         confirmDiv.remove();
         sendToProvider(text);
       });
-    }
   }
   function sendToProvider(text) {
       var waiting = addMsg('app', '…', false);
