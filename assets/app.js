@@ -282,6 +282,11 @@
       saveConversations();
     }
     $('chatInput').value = '';
+    try {
+      var drafts2 = JSON.parse(localStorage.getItem('cu_drafts') || '{}');
+      delete drafts2[activeId];
+      localStorage.setItem('cu_drafts', JSON.stringify(drafts2));
+    } catch(e) {}
     var intent = E.parseIntent(text, connectors);
     if (intent.type === 'connect') authCard(intent);
     else if (intent.type === 'video' || attachments.length) videoPlan(intent.type === 'video' ? intent : { prompt: text, duration: 45 });
@@ -345,6 +350,19 @@
             'Les plans locaux et les Connecteurs restent disponibles.');
         });
   }
+  $('chatInput').addEventListener('input', function(){
+    try {
+      var drafts = JSON.parse(localStorage.getItem('cu_drafts') || '{}');
+      drafts[activeId] = this.value;
+      localStorage.setItem('cu_drafts', JSON.stringify(drafts));
+    } catch(e) {}
+  });
+  function restoreDraft(){
+    try {
+      var drafts = JSON.parse(localStorage.getItem('cu_drafts') || '{}');
+      $('chatInput').value = drafts[activeId] || '';
+    } catch(e) { $('chatInput').value = ''; }
+  }
   $('sendButton').addEventListener('click', sendChat);
   $('chatInput').addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); sendChat(); }
@@ -372,7 +390,7 @@
     saveConversations();
     var c = { id: 'c' + Date.now(), title: 'Conversation ' + (conversations.length + 1), history: [] };
     conversations.push(c); activeId = c.id; history = c.history;
-    $('menu').hidden = true; chatBox.innerHTML = ''; saveConversations();
+    $('menu').hidden = true; chatBox.innerHTML = ''; saveConversations(); restoreDraft();
     addMsg('app', 'Nouvelle conversation. Écrivez votre demande ici, ou touchez <strong>+</strong> pour importer une image ou une vidéo.', false);
   });
   $('conversationList').addEventListener('click', function(ev){
