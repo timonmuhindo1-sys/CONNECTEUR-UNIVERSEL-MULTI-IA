@@ -330,7 +330,10 @@
     } catch(e) {}
     var intent = E.parseIntent(text, connectors);
     if (intent.type === 'connect') authCard(intent);
-    else if (intent.type === 'video' || attachments.length) videoPlan(intent.type === 'video' ? intent : { prompt: text, duration: 45 });
+    else if (intent.type === 'video' || attachments.length) {
+      videoPlan(intent.type === 'video' ? intent : { prompt: text, duration: 45 });
+      sendToProvider('Crée le scénario complet de cette vidéo, scène par scène, avec les dialogues en français : ' + text, chatContext(text));
+    }
     else {
       var waiting = addMsg('app', '…', false);
       fetch('https://connecteur-cerveau.timonmuhindo1.workers.dev/api/chat/status').then(function(r){ return r.json(); }).then(function(st){
