@@ -49,6 +49,9 @@ def exclusion_reason(c, category):
         return "crédits non vérifiés"
     if c["credits"] <= 0:
         return "0 crédit"
+    if c.get("min_credits") and c["credits"] < c["min_credits"]:
+        return (f"solde insuffisant ({c['credits']} < {c['min_credits']} "
+                "minimum pour une scène)")
     return None
 
 
