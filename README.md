@@ -5,6 +5,17 @@ moteur de sélection automatique et pipeline vidéo, développée par segments
 testables. **Aucune génération et aucun crédit dépensé sans les instructions
 de Timon. Aucune clé API dans le code.**
 
+## Version 0.3.10 — documentation de l'état réel (1er janvier 2027)
+
+État réel, sans promesse de génération :
+- Interface simple : chat seul en accueil, menu ⋯ en haut à droite → Connecteurs (applications à connecter sur leurs sites officiels) et effacement de l'historique local.
+- Historique du chat gardé sur l'appareil seulement (60 messages) ; les médias importés ne sont jamais conservés ni envoyés.
+- Garde de faisabilité : un outil dont le solde est sous le minimum réel d'une scène est exclu avec la raison. Avec les soldes vérifiés le 2027-01-01, aucun outil vidéo n'est faisable (PixVerse 3/16, Kling 10/12, Videogrid 1/20, Pavo 2 s/4 s).
+- PixVerse : vérification API en lecture seule côté serveur (PIXVERSE_API_KEY) ; crédits API distincts et payants, les crédits web gratuits ne passent pas dans l'API. Sans clé : « API non connectée », aucun appel réseau.
+- Cerveau orchestrateur : /api/chat/status donne l'état local (désactivé / clé manquante / configuré mais non testé) sans appel fournisseur. /api/chat n'appelle le fournisseur que si ORCHESTRATOR_ENABLED=1 et ORCHESTRATOR_API_KEY sont définis côté serveur, et après confirmation explicite dans le chat. Aucune API puissante gratuite et sans limite n'existe.
+- Routes : GET /api/connectors, GET /api/select, POST /api/plan, GET /api/plans, GET /api/chat/status, POST /api/chat, GET /api/connectors/pixverse/balance.
+- Tests : `python3 -m unittest discover -s tests` et `node tests/engine.test.mjs`.
+
 ## Version 0.3.0 — interface simple (1er janvier 2027)
 
 Accueil = chat seul, comme Muse. Menu ⋯ en haut à droite → Connecteurs : applications disponibles à connecter directement (site officiel), puis bouton « Combiner les outils connectés ». Backend prêt pour un cerveau orchestrateur via API compatible OpenAI (ORCHESTRATOR_API_KEY côté serveur uniquement ; sans clé, réponse honnête 501). Aucune API puissante gratuite et sans limite n'existe.
