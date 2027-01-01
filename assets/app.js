@@ -43,14 +43,22 @@
   var attachment = null; // {file, url, kind}
   var chatBox = $('chatMessages');
 
-  function addMsg(who, html) {
+  var history = [];
+  try { history = JSON.parse(localStorage.getItem('cu_chat_history') || '[]'); } catch(e) { history = []; }
+  function addMsg(who, html, save) {
     var div = document.createElement('div');
     div.className = 'msg ' + who;
     div.innerHTML = html;
     chatBox.appendChild(div);
     div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    if (save !== false && html.indexOf('data-chip') === -1 && html.indexOf('authcard') === -1) {
+      history.push({ who: who, html: html });
+      history = history.slice(-60);
+      try { localStorage.setItem('cu_chat_history', JSON.stringify(history)); } catch(e) {}
+    }
     return div;
   }
+  history.forEach(function(m){ addMsg(m.who, m.html, false); });
 
   addMsg('app', 'Bonjour Timon. Écrivez votre demande ici, ou touchez <strong>+</strong> pour importer une image ou une vidéo.' +
     '<br><button type="button" class="chip" data-chip="Crée une vidéo de 45 secondes : une petite grenouille poursuivie par un loup, style néon, sans voix parlée">Créer une vidéo de 45 secondes</button>' +
