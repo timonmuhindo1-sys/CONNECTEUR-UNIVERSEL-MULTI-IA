@@ -108,7 +108,7 @@
     var div = document.createElement('div');
     div.className = 'msg ' + who;
     div.innerHTML = html + '<div class="msgactions">' +
-      '<button type="button" data-copy-msg="1">Copier</button>' +
+       '<button type="button" data-copy-msg="1">Copier</button><button type="button" data-fav-msg="1">Favori</button>' +
       (who === 'user' ? '<button type="button" data-reuse-msg="1">Reprendre</button><button type="button" data-edit-msg="1">Modifier</button>' : '') +
       '</div>';
     chatBox.appendChild(div);
@@ -133,6 +133,15 @@
         navigator.clipboard.writeText(txt).then(function(){ btn.textContent = 'Copié'; },
           function(){ btn.textContent = 'Copie refusée'; });
       } else { btn.textContent = 'Copie refusée'; }
+    }
+    var fv = ev.target.closest('[data-fav-msg]');
+    if (fv) {
+      var favs = [];
+      try { favs = JSON.parse(localStorage.getItem('cu_favorites') || '[]'); } catch(e) {}
+      favs.push({ conversationId: activeId, text: fv.closest('.msg').innerText.replace(/Copier|Favori|Reprendre|Modifier/g, '').trim().slice(0, 500) });
+      try { localStorage.setItem('cu_favorites', JSON.stringify(favs.slice(-50))); } catch(e) {}
+      fv.textContent = 'Enregistré';
+      return;
     }
     var cm = ev.target.closest('[data-copy-msg]');
     if (cm) { copyText(cm.closest('.msg').innerText.replace(/Copier|Reprendre/g, '').trim(), cm); return; }
@@ -494,6 +503,14 @@
     $('menu').hidden = true; chatBox.innerHTML = '';
     history.forEach(function(m){ addMsg(m.who, m.html, false); });
     saveConversations();
+  });
+  $('showFavorites').addEventListener('click', function(){
+    var favs = [];
+    try { favs = JSON.parse(localStorage.getItem('cu_favorites') || '[]'); } catch(e) {}
+    $('menu').hidden = true;
+    if (!favs.length) { addMsg('app', 'Aucun message favori sur cet appareil.'); return; }
+    addMsg('app', '<strong>Messages favoris (' + favs.length + ')</strong><br>' +
+      favs.map(function(f){ return '• ' + esc(f.text.slice(0, 120)); }).join('<br>'));
   });
   $('showPlans').addEventListener('click', function(){
     var allPlans = [];
