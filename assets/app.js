@@ -54,7 +54,18 @@
     }).join('');
   }
 
-  function render(){ renderCatalogue(); }
+  function renderFeasibility(){
+    var box = $('feasibility'); if (!box) return;
+    var video = connectors.filter(function(c){ return c.kind === 'video' || c.min_credits; });
+    var feasible = video.filter(function(c){
+      return c.status === 'connected' && c.credits != null && c.min_credits != null && c.credits >= c.min_credits;
+    });
+    box.innerHTML = '<div class="tool"><h3>Objectif : 20 vidéos par jour</h3>' +
+      '<p class="credits">Outils vidéo faisables avec les soldes vérifiés : ' + feasible.length + ' sur ' + video.length + '.</p>' +
+      '<p class="credits"><strong>Faisabilité non calculable</strong> : le coût complet par vidéo et le renouvellement des crédits de chaque fournisseur ne sont pas connus. ' +
+      'Aucune garantie de 20 vidéos par jour. Les limites se renouvellent selon chaque fournisseur, pas dans cette application.</p></div>';
+  }
+  function render(){ renderCatalogue(); renderFeasibility(); }
 
 
   // ---- Chat type Muse : écrire, importer avec +, demander une connexion ----
