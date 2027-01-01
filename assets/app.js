@@ -234,18 +234,23 @@
 
   function sendChat() {
     var text = $('chatInput').value.trim();
-    if (!text && !attachment) return;
+    if (!text && !attachments.length) return;
     var html = esc(text);
-    if (attachment) {
-      html += attachment.kind === 'video'
-        ? '<video src="' + attachment.url + '" controls muted playsinline></video>'
-        : '<img src="' + attachment.url + '" alt="Image importée">';
-    }
+    attachments.forEach(function(a){
+      html += a.kind === 'video'
+        ? '<video src="' + a.url + '" controls muted playsinline></video>'
+        : '<img src="' + a.url + '" alt="Image importée">';
+    });
     addMsg('user', html || '(fichier importé)');
+    var cur = conversations.filter(function(c){ return c.id === activeId; })[0];
+    if (cur && text && /^Conversation \d+$/.test(cur.title)) {
+      cur.title = text.replace(/\s+/g, ' ').slice(0, 42);
+      saveConversations();
+    }
     $('chatInput').value = '';
     var intent = E.parseIntent(text, connectors);
     if (intent.type === 'connect') authCard(intent);
-    else if (intent.type === 'video' || attachment) videoPlan(intent.type === 'video' ? intent : { prompt: text, duration: 45 });
+    else if (intent.type === 'video' || attachments.length) videoPlan(intent.type === 'video' ? intent : { prompt: text, duration: 45 });
     else {
       fetch('api/chat/status').then(function(r){ return r.json(); }).then(function(st){
         if (st.state !== 'configured_untested') {
