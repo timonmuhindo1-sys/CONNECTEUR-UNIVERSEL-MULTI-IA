@@ -103,3 +103,11 @@ node tests/engine.test.mjs
 - `backend/server.py` — API centrale locale + historique SQLite
 - `docs/ARCHITECTURE.md` — architecture complète et segments suivants
 - `tests/` — tests du moteur de sélection et du pipeline
+
+## Compatibilité v1 (v0.3.47)
+
+Testé ici : Python 3 (bibliothèque standard seulement, aucune
+dépendance à installer), navigateur moderne (Chrome/Android).
+Non testé : autres systèmes et navigateurs — compatibilité non
+annoncée sans test. Sans clé, sans fournisseur, sans réseau externe
+pour le parcours local.
