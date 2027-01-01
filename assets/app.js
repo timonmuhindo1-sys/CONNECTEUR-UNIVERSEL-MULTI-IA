@@ -487,6 +487,32 @@
     var file = this.files && this.files[0]; this.value = '';
     if (!file) return;
     file.text().then(function(txt){
+      if (txt.trim().charAt(0) === '{') {
+        var data;
+        try { data = JSON.parse(txt); } catch(e) { addMsg('app', 'Archive invalide : rien importé.'); return; }
+        if (!data || data.version !== 1 || !Array.isArray(data.conversations) || !data.conversations.length) {
+          addMsg('app', 'Archive non reconnue : rien importé.'); return;
+        }
+        if (!window.confirm('Importer cet arbre (' + data.conversations.length + ' conversations) sans écraser les fils existants ?')) return;
+        saveConversations();
+        var map = {}, stamp = Date.now();
+        data.conversations.forEach(function(c, i){ map[c.id] = 'c' + stamp + '_' + i; });
+        data.conversations.forEach(function(c){
+          conversations.push({ id: map[c.id], title: String(c.title || 'Conversation').slice(0, 60),
+            history: Array.isArray(c.history) ? c.history.slice(-60) : [],
+            parentId: c.parentId && map[c.parentId] ? map[c.parentId] : undefined });
+        });
+        try {
+          var plans = JSON.parse(localStorage.getItem('cu_plans') || '[]');
+          (data.plans || []).forEach(function(p){
+            if (map[p.conversationId]) plans.push({ conversationId: map[p.conversationId], at: p.at, plan: p.plan });
+          });
+          localStorage.setItem('cu_plans', JSON.stringify(plans.slice(-50)));
+        } catch(e) {}
+        saveConversations();
+        addMsg('app', 'Arbre importé : ' + data.conversations.length + ' conversations ajoutées, fils existants préservés.');
+        return;
+      }
       var titleMatch = txt.match(/^# (.+)$/m);
       var title = titleMatch ? titleMatch[1].trim().slice(0, 60) : 'Conversation importée';
       var parts = txt.split(/\n\*\*(Timon|Application)\*\*\n/);
