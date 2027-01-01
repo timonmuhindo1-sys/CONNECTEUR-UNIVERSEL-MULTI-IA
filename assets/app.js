@@ -211,7 +211,12 @@
       return;
     }
     var plan = E.planVideo(connectors, { prompt: intent.prompt, duration: intent.duration, priority: 'balanced' });
-    try { localStorage.setItem('cu_last_plan', JSON.stringify(plan)); } catch (e) {}
+    try {
+      localStorage.setItem('cu_last_plan', JSON.stringify(plan));
+      var allPlans = JSON.parse(localStorage.getItem('cu_plans') || '[]');
+      allPlans.push({ conversationId: activeId, at: new Date().toISOString(), plan: plan });
+      localStorage.setItem('cu_plans', JSON.stringify(allPlans.slice(-50)));
+    } catch (e) {}
     var lines = plan.steps.map(function (s) {
       return '• ' + s.label + ' : ' + (s.tool ? s.tool : 'aucun outil disponible');
     }).join('<br>');
@@ -395,6 +400,18 @@
     $('menu').hidden = true; chatBox.innerHTML = '';
     history.forEach(function(m){ addMsg(m.who, m.html, false); });
     saveConversations();
+  });
+  $('showPlans').addEventListener('click', function(){
+    var allPlans = [];
+    try { allPlans = JSON.parse(localStorage.getItem('cu_plans') || '[]'); } catch(e) {}
+    var mine = allPlans.filter(function(p){ return p.conversationId === activeId; });
+    $('menu').hidden = true;
+    if (!mine.length) { addMsg('app', 'Aucun plan pour cette conversation. Les plans ne génèrent rien : ils préparent seulement la combinaison des outils.'); return; }
+    addMsg('app', '<strong>Plans de cette conversation (' + mine.length + ')</strong><br>' +
+      mine.map(function(p){ return '• ' + esc(p.at.slice(0, 10)) + ' — ' +
+        esc(p.plan.durationSeconds) + ' s, ' + esc(p.plan.scenes) + ' scènes, ' +
+        (p.plan.readyToGenerate ? 'outils prêts' : 'outils manquants'); }).join('<br>') +
+      '<br>Plans consultables seulement : rien n’est généré, aucun crédit dépensé.');
   });
   $('importConversation').addEventListener('click', function(){ $('importInput').click(); });
   $('importInput').addEventListener('change', function(){
