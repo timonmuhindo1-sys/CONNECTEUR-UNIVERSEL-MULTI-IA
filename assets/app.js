@@ -536,6 +536,22 @@
     addMsg('app', '<strong>Messages favoris (' + favs.length + ')</strong><br>' +
       favs.map(function(f){ return '• ' + esc(f.text.slice(0, 120)); }).join('<br>'));
   });
+  $('exportPlan').addEventListener('click', function(){
+    $('menu').hidden = true;
+    var plans = [];
+    try { plans = JSON.parse(localStorage.getItem('cu_plans') || '[]'); } catch(e) {}
+    var mine = plans.filter(function(p){ return p.conversationId === activeId; });
+    if (!mine.length) { addMsg('app', 'Aucun plan à exporter pour cette conversation.'); return; }
+    var last = mine[mine.length - 1];
+    var md = '# Plan vidéo\n\nDate : ' + last.at + '\nDurée : ' + last.plan.durationSeconds +
+      ' s\nScènes : ' + last.plan.scenes + '\nÉtat : ' +
+      (last.plan.readyToGenerate ? 'outils prêts' : 'outils manquants') +
+      '\n\nLimite : plan de préparation seulement, aucune génération, aucun crédit, faisabilité non garantie.\n';
+    var blob = new Blob([md], { type: 'text/markdown' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'plan-video.md'; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
   $('revisePlan').addEventListener('click', function(){
     $('menu').hidden = true;
     var box = $('input');
