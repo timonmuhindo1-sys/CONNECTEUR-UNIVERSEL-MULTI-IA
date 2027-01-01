@@ -22,6 +22,7 @@
     if (category && connector.categories.indexOf(category) === -1) return false;
     if (connector.credits === null || connector.credits === undefined) return false;
     if (connector.credits <= 0) return false;
+    if (connector.min_credits && connector.credits < connector.min_credits) return false;
     return true;
   }
 
@@ -31,6 +32,8 @@
     if (category && connector.categories.indexOf(category) === -1) return 'ne fait pas cette tâche';
     if (connector.credits === null || connector.credits === undefined) return 'crédits non vérifiés';
     if (connector.credits <= 0) return '0 crédit';
+    if (connector.min_credits && connector.credits < connector.min_credits)
+      return 'solde insuffisant (' + connector.credits + ' < ' + connector.min_credits + ' minimum pour une scène)';
     return null;
   }
 

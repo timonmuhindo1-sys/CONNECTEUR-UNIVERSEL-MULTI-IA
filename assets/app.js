@@ -30,7 +30,7 @@
     $('catalogue').innerHTML = connectors.map(function(c){
       var url = E.PROVIDER_URLS[c.id];
       return '<article class="tool"><h3>'+esc(c.name)+statusBadge(c)+'</h3>'+
-        '<p class="credits">'+esc(c.credits_note || ((c.credits==null?'Crédits non vérifiés':c.credits+' crédits')))+'</p>'+
+         '<p class="credits">API : '+(c.id==='pixverse' ? '<span id="pixverseApiStatus">non connectée (vérification…)</span>' : 'non connectée')+'</p>'+'<p class="credits">'+esc(c.credits_note || ((c.credits==null?'Crédits non vérifiés':c.credits+' crédits')))+'</p>'+
         (url ? '<button type="button" data-connect="'+esc(url)+'">Connecter '+esc(c.name)+'</button>' : '')+
         '</article>';
     }).join('');
@@ -171,13 +171,22 @@
   });
 
 
+
+  function checkPixverseApi(){
+    var el = $('pixverseApiStatus'); if (!el || !window.fetch) return;
+    fetch('api/connectors/pixverse/balance').then(function(r){ return r.json(); })
+      .then(function(d){
+        el.textContent = d.api_connected ? 'connectée et vérifiée' : 'non connectée';
+      }).catch(function(){ el.textContent = 'non connectée'; });
+  }
+
   // Menu 3 points en haut à droite -> panneau Connecteurs
   $('menuButton').addEventListener('click', function(){
     var m = $('menu'); m.hidden = !m.hidden;
     $('menuButton').setAttribute('aria-expanded', String(!m.hidden));
   });
   $('openConnectors').addEventListener('click', function(){
-    $('menu').hidden = true; $('chatView').hidden = true; $('connectorsView').hidden = false; render();
+    $('menu').hidden = true; $('chatView').hidden = true; $('connectorsView').hidden = false; render(); checkPixverseApi();
   });
   $('backToChat').addEventListener('click', function(){
     $('connectorsView').hidden = true; $('chatView').hidden = false;
