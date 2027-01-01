@@ -43,8 +43,32 @@
   var attachment = null; // {file, url, kind}
   var chatBox = $('chatMessages');
 
-  var history = [];
-  try { history = JSON.parse(localStorage.getItem('cu_chat_history') || '[]'); } catch(e) { history = []; }
+  var conversations = [], activeId = null, history = [];
+  try { conversations = JSON.parse(localStorage.getItem('cu_conversations') || '[]'); } catch(e) { conversations = []; }
+  if (!Array.isArray(conversations) || !conversations.length) {
+    var old = [];
+    try { old = JSON.parse(localStorage.getItem('cu_chat_history') || '[]'); } catch(e) { old = []; }
+    conversations = [{ id: 'c' + Date.now(), title: 'Conversation 1', history: Array.isArray(old) ? old : [] }];
+  }
+  activeId = localStorage.getItem('cu_active_conversation') || conversations[0].id;
+  if (!conversations.some(function(c){ return c.id === activeId; })) activeId = conversations[0].id;
+  history = conversations.filter(function(c){ return c.id === activeId; })[0].history || [];
+  function saveConversations(){
+    var cur = conversations.filter(function(c){ return c.id === activeId; })[0];
+    if (cur) cur.history = history;
+    try {
+      localStorage.setItem('cu_conversations', JSON.stringify(conversations));
+      localStorage.setItem('cu_active_conversation', activeId);
+    } catch(e) {}
+    renderConversationList();
+  }
+  function renderConversationList(){
+    var box = $('conversationList'); if (!box) return;
+    box.innerHTML = conversations.map(function(c){
+      return '<button type="button" data-conv="' + esc(c.id) + '">' +
+        (c.id === activeId ? '● ' : '') + esc(c.title) + '</button>';
+    }).join('');
+  }
   function addMsg(who, html, save) {
     var div = document.createElement('div');
     div.className = 'msg ' + who;
@@ -55,11 +79,12 @@
       var safe = html.replace(/<(img|video)[\s\S]*?(?:>|<\/video>)/g, '[média local joint, non conservé]');
       history.push({ who: who, html: safe });
       history = history.slice(-60);
-      try { localStorage.setItem('cu_chat_history', JSON.stringify(history)); } catch(e) {}
+      saveConversations();
     }
     return div;
   }
   history.forEach(function(m){ addMsg(m.who, m.html, false); });
+  renderConversationList();
 
   addMsg('app', 'Bonjour Timon. Écrivez votre demande ici, ou touchez <strong>+</strong> pour importer une image ou une vidéo.' +
     '<br><button type="button" class="chip" data-chip="Crée une vidéo de 45 secondes : une petite grenouille poursuivie par un loup, style néon, sans voix parlée">Créer une vidéo de 45 secondes</button>' +
@@ -255,11 +280,28 @@
   $('openConnectors').addEventListener('click', function(){
     $('menu').hidden = true; $('chatView').hidden = true; $('connectorsView').hidden = false; render(); checkPixverseApi();
   });
+  $('newConversation').addEventListener('click', function(){
+    saveConversations();
+    var c = { id: 'c' + Date.now(), title: 'Conversation ' + (conversations.length + 1), history: [] };
+    conversations.push(c); activeId = c.id; history = c.history;
+    $('menu').hidden = true; chatBox.innerHTML = ''; saveConversations();
+    addMsg('app', 'Nouvelle conversation. Écrivez votre demande ici, ou touchez <strong>+</strong> pour importer une image ou une vidéo.', false);
+  });
+  $('conversationList').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-conv]'); if (!b) return;
+    saveConversations();
+    activeId = b.getAttribute('data-conv');
+    var cur = conversations.filter(function(c){ return c.id === activeId; })[0];
+    history = cur ? (cur.history || []) : [];
+    $('menu').hidden = true; chatBox.innerHTML = '';
+    history.forEach(function(m){ addMsg(m.who, m.html, false); });
+    saveConversations();
+  });
   $('clearHistory').addEventListener('click', function(){
     $('menu').hidden = true;
     if (!window.confirm('Effacer tout l’historique du chat sur cet appareil ? Les connecteurs et les plans sont conservés.')) return;
     history = [];
-    try { localStorage.removeItem('cu_chat_history'); } catch(e) {}
+    saveConversations();
     chatBox.innerHTML = '';
     addMsg('app', 'Historique du chat effacé sur cet appareil. Les connecteurs et les plans sont conservés.', false);
   });
