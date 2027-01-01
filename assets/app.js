@@ -505,6 +505,22 @@
       saveConversations();
     });
   });
+  $('exportTree').addEventListener('click', function(){
+    var rootId = activeId;
+    var cur = conversations.filter(function(c){ return c.id === activeId; })[0];
+    if (cur && cur.parentId) rootId = cur.parentId;
+    var tree = conversations.filter(function(c){ return c.id === rootId || c.parentId === rootId; });
+    var plans = [];
+    try { plans = JSON.parse(localStorage.getItem('cu_plans') || '[]'); } catch(e) {}
+    var ids = tree.map(function(c){ return c.id; });
+    var data = { version: 1, exportedAt: new Date().toISOString(), conversations: tree,
+      plans: plans.filter(function(p){ return ids.indexOf(p.conversationId) !== -1; }) };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'arbre-conversations.json'; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    $('menu').hidden = true;
+  });
   $('exportConversation').addEventListener('click', function(){
     var cur = conversations.filter(function(c){ return c.id === activeId; })[0];
     var lines = ['# ' + (cur ? cur.title : 'Conversation'), ''];
