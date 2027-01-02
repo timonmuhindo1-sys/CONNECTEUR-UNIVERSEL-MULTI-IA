@@ -22,7 +22,9 @@ export default {
       const contents = (body.context || []).slice(-10).map(m => ({
         role: m.who === 'app' ? 'model' : 'user',
         parts: [{ text: String(m.text || '').slice(0, 2000) }] }));
-      contents.push({ role: 'user', parts: [{ text: String(body.message || '').slice(0, 8000) }] });
+      const parts = [{ text: String(body.message || '').slice(0, 8000) }];
+      if (body.file && body.file.data) parts.push({ inlineData: { mimeType: body.file.mime || 'application/octet-stream', data: body.file.data } });
+      contents.push({ role: 'user', parts });
       const msg = String(body.message || '');
       const needsNews = /actualit|nouvelles|news|aujourd'hui|du jour|en direct|météo|meteo|prix|résultat|score/i.test(msg);
       let newsText = '';
@@ -46,11 +48,24 @@ export default {
             systemInstruction: { parts: [{ text:
               'Tu es Gemina IA, l\'application d\'intelligence artificielle de Timon. Réponds en français simple et direct. ' +
               'Tu réponds aux questions, tu rédiges des textes, tu génères du code, tu prépares des vidéos ' +
-              'en combinant les outils connectés. Tu ne dépenses jamais de crédits sans les instructions de Timon. ' +
+              'en combinant les outils connectés. Tu traduis automatiquement entre toutes les langues : si Timon demande une traduction, donne seulement la traduction demandée. ' +
+              'Tu analyses les images et les documents PDF et Word joints et tu les expliques simplement. ' +
+              'Tu ne dépenses jamais de crédits sans les instructions de Timon. ' +
               'Si tu ne sais pas, dis-le honnêtement.' }] },
             contents }) });
       const data = await r.json().catch(() => ({}));
       const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('');
+      if (body.image) {
+        const ir = await fetch(
+          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent',
+          { method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': (env.GEMINI_API_KEY || env.GEMINIAPLKEY) },
+            body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: String(body.message || '') }] }] }) });
+        const idata = await ir.json().catch(() => ({}));
+        const ipart = idata?.candidates?.[0]?.content?.parts?.find(p => p.inlineData && p.inlineData.data);
+        if (ipart) return json({ reply: reply || 'Voici votre image.', image: ipart.inlineData.data, imageMime: ipart.inlineData.mimeType || 'image/png' });
+        return json({ reply: (reply || '') + '\n\nLimite honnête : la génération d\'image a été refusée par le service gratuit pour le moment. Réessayez plus tard.' });
+      }
       if (!reply) return json({ error: 'Le cerveau Gemini n’a pas répondu.' }, 502);
       return json({ reply });
     }
