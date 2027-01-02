@@ -490,8 +490,27 @@
       btn.type = 'button'; btn.textContent = '🔊 Écouter'; btn.className = 'chip';
       btn.addEventListener('click', function(){ window.GeminaIA.speak(div.innerText.replace('🔊 Écouter','')); });
       div.appendChild(btn);
+      var dbtn = document.createElement('button');
+      dbtn.type = 'button'; dbtn.textContent = '⬇ Document'; dbtn.className = 'chip';
+      dbtn.addEventListener('click', function(){
+        window.GeminaIA.downloadDoc('gemina-ia-document.txt', div.innerText.replace('🔊 Écouter','').replace('⬇ Document','').trim());
+      });
+      div.appendChild(dbtn);
     }
     return div;
+  };
+  // Documents téléchargeables réels + mémoire personnalisée locale
+  window.GeminaIA.downloadDoc = function(name, text){
+    var blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  };
+  window.GeminaIA.remember = function(fact){
+    var m = []; try { m = JSON.parse(localStorage.getItem('gemina_memory') || '[]'); } catch(e) {}
+    m.push(fact); localStorage.setItem('gemina_memory', JSON.stringify(m.slice(-50))); return m.length;
+  };
+  window.GeminaIA.memory = function(){
+    try { return JSON.parse(localStorage.getItem('gemina_memory') || '[]'); } catch(e) { return []; }
   };
   $('sendButton').addEventListener('click', sendChat);
   $('chatInput').addEventListener('keydown', function (ev) {
