@@ -430,6 +430,20 @@
       $('chatInput').value = drafts[activeId] || '';
     } catch(e) { $('chatInput').value = ''; }
   }
+  // Reconnaissance vocale : parler au lieu d'écrire (français)
+  if ($('micButton')) $('micButton').addEventListener('click', function(){
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { addMsg('app', 'La reconnaissance vocale n\'est pas disponible dans ce navigateur. Essayez avec Chrome sur votre téléphone.'); return; }
+    var rec = new SR(); rec.lang = 'fr-FR'; rec.interimResults = false;
+    $('micButton').textContent = '●';
+    rec.onresult = function(ev){
+      var txt = ev.results[0][0].transcript;
+      $('chatInput').value = txt; $('micButton').textContent = '🎤'; sendChat();
+    };
+    rec.onerror = function(){ $('micButton').textContent = '🎤'; addMsg('app', 'Je n\'ai pas entendu. Touchez le micro et parlez près du téléphone.'); };
+    rec.onend = function(){ $('micButton').textContent = '🎤'; };
+    rec.start();
+  });
   $('sendButton').addEventListener('click', sendChat);
   $('chatInput').addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); sendChat(); }
