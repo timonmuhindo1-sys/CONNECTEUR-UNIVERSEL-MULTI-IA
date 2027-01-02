@@ -131,9 +131,7 @@
   history.forEach(function(m){ addMsg(m.who, m.html, false); });
   renderConversationList();
 
-  addMsg('app', 'Bonjour Timon. Écrivez votre demande ici, ou touchez <strong>+</strong> pour importer une image ou une vidéo.' +
-    '<br><button type="button" class="chip" data-chip="Crée une vidéo de 45 secondes : une petite grenouille poursuivie par un loup, style néon, sans voix parlée">Créer une vidéo de 45 secondes</button>' +
-    '<button type="button" class="chip" data-chip="Connecte PixVerse">Connecter PixVerse</button>');
+  if (!history.length) addMsg('app', 'Bonjour Timon. Écrivez votre demande ici, ou touchez <strong>+</strong> pour importer une image ou une vidéo.');
   chatBox.addEventListener('click', function (ev) {
     function copyText(txt, btn){
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -335,6 +333,8 @@
       delete drafts2[activeId];
       localStorage.setItem('cu_drafts', JSON.stringify(drafts2));
     } catch(e) {}
+    var calc = tryCalc(text);
+    if (calc !== null) { addMsg('app', esc(text) + ' = <strong>' + esc(calc) + '</strong>'); attachments = []; renderAttachments(); return; }
     var intent = E.parseIntent(text, connectors);
     if (intent.type === 'connect') authCard(intent);
     else if (intent.type === 'video' || attachments.length) {
