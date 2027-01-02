@@ -1,4 +1,4 @@
-# Architecture — Connecteur Universel et moteur d'orchestration multi-IA
+# Architecture — Gemina IA et moteur d'orchestration multi-IA
 
 ## Principe
 
