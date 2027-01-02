@@ -357,11 +357,11 @@
     var t = text.toLowerCase();
     var reply;
     if (/^(bonjour|salut|bonsoir)/.test(t)) {
-      reply = 'Bonjour Timon. Je suis votre Connecteur Universel. Écrivez-moi une vidéo à préparer, ou dites par exemple : « Connecte PixVerse ».';
+      reply = 'Bonjour Timon. Je suis votre Gemina IA. Écrivez-moi une vidéo à préparer, ou dites par exemple : « Connecte PixVerse ».';
     } else if (t.indexOf('merci') !== -1) {
       reply = 'Avec plaisir, Timon. On continue quand vous voulez.';
     } else if (t.indexOf('qui es') !== -1 || t.indexOf('tu es qui') !== -1) {
-      reply = 'Je suis votre application Connecteur Universel : je prépare vos vidéos en combinant vos outils connectés, sans dépenser de crédits sans vos instructions.';
+      reply = 'Je suis votre application Gemina IA : je prépare vos vidéos en combinant vos outils connectés, sans dépenser de crédits sans vos instructions.';
     } else {
       reply = 'J’ai bien reçu : « ' + esc(text.slice(0, 160)) + ' ».<br>' +
         'Mon cerveau IA en ligne n’est pas encore configuré, donc je réponds en local, honnêtement. ' +
