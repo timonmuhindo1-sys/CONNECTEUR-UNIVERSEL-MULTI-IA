@@ -445,6 +445,41 @@
       }).catch(function(){ el.textContent = 'non connectée'; });
   }
 
+  // Connexion aux services Google (Google Identity Services)
+  var GOOGLE_CLIENT_ID = window.GEMINA_GOOGLE_CLIENT_ID || '';
+  function googleUser(){ try { return JSON.parse(localStorage.getItem('gemina_google_user') || 'null'); } catch(e){ return null; } }
+  function renderGoogleButton(){
+    var b = $('googleConnect'); if (!b) return;
+    var u = googleUser();
+    b.textContent = u ? ('Google connecté : ' + (u.email || u.name || '') + ' (toucher pour déconnecter)') : 'Se connecter avec Google';
+  }
+  renderGoogleButton();
+  if ($('googleConnect')) $('googleConnect').addEventListener('click', function(){
+    $('menu').hidden = true;
+    if (googleUser()) {
+      localStorage.removeItem('gemina_google_user'); renderGoogleButton();
+      addMsg('app', 'Compte Google déconnecté de Gemina IA sur cet appareil.');
+      return;
+    }
+    if (!GOOGLE_CLIENT_ID) {
+      addMsg('app', 'La connexion Google est prête dans l\'application. Il reste une seule chose : l\'identifiant Google de Gemina IA, créé gratuitement dans Google Cloud Console par Timon. Sans cet identifiant, Google refuse la connexion. Aucun mot de passe ne sera jamais demandé ici.');
+      return;
+    }
+    if (!(window.google && google.accounts && google.accounts.id)) {
+      addMsg('app', 'Google n\'est pas encore chargé. Vérifiez la connexion Internet, puis réessayez.');
+      return;
+    }
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: function(resp){
+      try {
+        var payload = JSON.parse(atob(resp.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+        localStorage.setItem('gemina_google_user', JSON.stringify({ name: payload.name, email: payload.email, picture: payload.picture }));
+        renderGoogleButton();
+        addMsg('app', 'Bonjour ' + esc(payload.name || '') + ', votre compte Google ' + esc(payload.email || '') + ' est connecté à Gemina IA.');
+      } catch(e) { addMsg('app', 'Connexion Google reçue, mais lecture du compte impossible.'); }
+    }});
+    google.accounts.id.prompt();
+  });
+
   // Menu 3 points en haut à droite -> panneau Connecteurs
   $('menuButton').addEventListener('click', function(){
     var m = $('menu'); m.hidden = !m.hidden;
