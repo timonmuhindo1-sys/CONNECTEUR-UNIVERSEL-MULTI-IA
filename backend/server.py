@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Backend local du Connecteur Universel Multi-IA (bibliothèque standard seulement).
+"""Backend local du Gemina IA (bibliothèque standard seulement).
 
 Endpoints :
   GET  /api/connectors          catalogue + soldes vérifiés
@@ -170,7 +170,7 @@ def orchestrator_chat(message, context=None):
         "model": model,
         "messages": [
             {"role": "system", "content":
-             "Tu es le cerveau orchestrateur du Connecteur Universel Multi-IA de Timon. "
+             "Tu es le cerveau orchestrateur du Gemina IA de Timon. "
              "Tu réponds en français simple, tu génères du code quand on te le demande, "
              "et tu combines les outils connectés pour préparer des vidéos de bonne qualité. "
              "Tu ne dépenses jamais de crédits sans les instructions de Timon."},
@@ -265,5 +265,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8765"))
-    print(f"Connecteur Universel Multi-IA : http://127.0.0.1:{port}")
+    print(f"Gemina IA : http://127.0.0.1:{port}")
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
