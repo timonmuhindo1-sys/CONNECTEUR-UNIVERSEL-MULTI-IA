@@ -11,25 +11,40 @@ export default {
     const json = (o, s = 200) => new Response(JSON.stringify(o),
       { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
     if (url.pathname.endsWith('/api/chat/status')) {
-      return json(env.GEMINI_API_KEY
+      return json((env.GEMINI_API_KEY || env.GEMINIAPLKEY)
         ? { state: 'configured_untested', message: 'Cerveau Gemini configuré côté serveur.' }
         : { state: 'missing_key', message: 'Clé Gemini manquante côté serveur.' });
     }
     if (url.pathname.endsWith('/api/chat') && request.method === 'POST') {
-      if (!env.GEMINI_API_KEY) return json({ error: 'Cerveau non configuré.' }, 501);
+      if (!(env.GEMINI_API_KEY || env.GEMINIAPLKEY)) return json({ error: 'Cerveau non configuré.' }, 501);
       const body = await request.json().catch(() => ({}));
       const model = env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
       const contents = (body.context || []).slice(-10).map(m => ({
         role: m.who === 'app' ? 'model' : 'user',
         parts: [{ text: String(m.text || '').slice(0, 2000) }] }));
       contents.push({ role: 'user', parts: [{ text: String(body.message || '').slice(0, 8000) }] });
+      const msg = String(body.message || '');
+      const needsNews = /actualit|nouvelles|news|aujourd'hui|du jour|en direct|météo|meteo|prix|résultat|score/i.test(msg);
+      let newsText = '';
+      if (needsNews) {
+        try {
+          const q = encodeURIComponent(msg.slice(0, 120));
+          const nr = await fetch('https://news.google.com/rss/search?q=' + q + '&hl=fr&gl=CD&ceid=CD:fr');
+          const xml = await nr.text();
+          const items = [...xml.matchAll(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?<pubDate>([\s\S]*?)<\/pubDate>/g)]
+            .slice(0, 8).map(m => '- ' + m[1].replace(/<[^>]+>/g, '') + ' (' + m[2] + ')');
+          if (items.length) newsText = '\n\nActualités récentes trouvées en direct (Google Actualités) :\n' + items.join('\n');
+        } catch (e) {}
+      }
+      if (newsText) contents[contents.length - 1].parts[0].text += newsText +
+        '\nRéponds avec ces actualités, simplement, avec les dates. Ne dis pas que tu n\'as pas accès aux actualités.';
       const r = await fetch(
         'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
         { method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': (env.GEMINI_API_KEY || env.GEMINIAPLKEY) },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text:
-              'Tu es le cerveau du Gemina IA de Timon. Réponds en français simple et direct. ' +
+              'Tu es Gemina IA, l\'application d\'intelligence artificielle de Timon. Réponds en français simple et direct. ' +
               'Tu réponds aux questions, tu rédiges des textes, tu génères du code, tu prépares des vidéos ' +
               'en combinant les outils connectés. Tu ne dépenses jamais de crédits sans les instructions de Timon. ' +
               'Si tu ne sais pas, dis-le honnêtement.' }] },
