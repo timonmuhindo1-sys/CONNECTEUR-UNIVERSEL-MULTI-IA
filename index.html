@@ -8,7 +8,7 @@
 </head>
 <body>
 <header>
-  <div class="logo" aria-hidden="true">CU</div>
+  <div class="logo" aria-hidden="true">G</div>
   <div class="title"><h1>Gemina IA</h1></div>
   <button id="menuButton" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false">⋯</button>
   <nav id="menu" hidden>
@@ -16,6 +16,7 @@
     <input id="searchConversations" type="search" placeholder="Rechercher dans les conversations">
     <div id="searchResults"></div>
     <div id="conversationList"></div>
+    <button id="googleConnect" type="button">Se connecter avec Google</button>
     <button id="openConnectors" type="button">Connecteurs</button>
     <button id="diagnostic" type="button">Diagnostic local</button>
     <button id="briefTemplate" type="button">Modèle de brief vidéo</button>
@@ -61,6 +62,7 @@
   <p>Limite honnête : les comptes web sont connectés, mais les API automatiques des fournisseurs ne sont pas encore configurées. L'application choisit et combine en mode plan ; elle ne génère pas encore de vidéo directement.</p>
 </footer>
 
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="assets/engine.js"></script>
 <script src="assets/app.js"></script>
 </body>
