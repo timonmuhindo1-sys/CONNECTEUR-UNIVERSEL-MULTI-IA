@@ -1,4 +1,4 @@
-# Connecteur Universel Multi-IA
+# Gemina IA
 
 Plateforme d'orchestration multi-IA de Timon : catalogue de connecteurs,
 moteur de sélection automatique et pipeline vidéo, développée par segments
