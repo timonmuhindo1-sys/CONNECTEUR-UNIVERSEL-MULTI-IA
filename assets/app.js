@@ -211,8 +211,7 @@
     var files = Array.prototype.slice.call(list || []);
     if (!files.length) return;
     files.forEach(function(file){
-      if (!/^(image|video)\//.test(file.type)) return;
-      var kind = file.type.indexOf('video') === 0 ? 'video' : 'image';
+      var kind = file.type.indexOf('video') === 0 ? 'video' : (file.type.indexOf('image') === 0 ? 'image' : 'doc');
       attachments.push({ file: file, url: URL.createObjectURL(file), kind: kind });
       if (kind === 'image') $('chatMode').value = 'image';
     });
@@ -319,7 +318,7 @@
     attachments.forEach(function(a){
       html += a.kind === 'video'
         ? '<video src="' + a.url + '" controls muted playsinline></video>'
-        : '<img src="' + a.url + '" alt="Image importée">';
+        : (a.kind === 'image' ? '<img src="' + a.url + '" alt="Image importée">' : '<br>📄 ' + esc(a.file.name));
     });
     addMsg('user', html || '(fichier importé)');
     var cur = conversations.filter(function(c){ return c.id === activeId; })[0];
@@ -336,8 +335,24 @@
     var calc = tryCalc(text);
     if (calc !== null) { addMsg('app', esc(text) + ' = <strong>' + esc(calc) + '</strong>'); attachments = []; renderAttachments(); return; }
     var intent = E.parseIntent(text, connectors);
-    if (intent.type === 'connect') authCard(intent);
-    else if (intent.type === 'video' || attachments.length) {
+    var joined = attachments.slice();
+    if (joined.length) {
+      attachments = []; renderAttachments();
+      joined.forEach(function(a){
+        var rd = new FileReader();
+        rd.onload = function(){
+          var b64 = String(rd.result).split(',')[1] || '';
+          sendToProvider(text || 'Analyse ce fichier et explique-le simplement en français.', chatContext(text),
+            { mime: a.file.type || 'application/octet-stream', data: b64, name: a.file.name });
+        };
+        rd.readAsDataURL(a.file);
+      });
+    }
+    else if (/^(génère|genere|crée|cree|dessine|fais)( |-)?(moi )?(une |un )?(image|photo|dessin|affiche)/i.test(text)) {
+      sendToProvider(text, chatContext(text), null, true);
+    }
+    else if (intent.type === 'connect') authCard(intent);
+    else if (intent.type === 'video') {
       videoPlan(intent.type === 'video' ? intent : { prompt: text, duration: 45 });
       sendToProvider('Crée le scénario complet de cette vidéo, scène par scène, avec les dialogues en français : ' + text, chatContext(text));
     }
@@ -399,14 +414,15 @@
         sendToProvider(text, ctx);
       });
   }
-  function sendToProvider(text, ctx) {
+  function sendToProvider(text, ctx, file, wantImage) {
       var waiting = addMsg('app', '…', false);
       fetch('https://connecteur-cerveau.timonmuhindo1.workers.dev/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, context: ctx || [] }) })
+        body: JSON.stringify({ message: text, context: ctx || [], file: file || null, image: !!wantImage }) })
         .then(function(r){ return r.json().then(function(d){ d._status = r.status; return d; }); })
         .then(function(d){
           waiting.remove();
-          if (d.reply) addMsg('app', md(d.reply));
+          if (d.image) addMsg('app', '<img src="data:' + (d.imageMime || 'image/png') + ';base64,' + d.image + '" alt="Image générée">' + (d.reply ? '<br>' + md(d.reply) : ''));
+          else if (d.reply) addMsg('app', md(d.reply));
           else if (d._status === 501) addMsg('app', 'Cerveau IA non configuré : ' + esc(d.error || 'aucune clé API côté serveur.') +
             ' Votre demande n’a pas été traitée par un fournisseur. Je peux déjà préparer une création vidéo ou combiner les outils connectés.');
           else addMsg('app', 'Le fournisseur IA a refusé ou répondu de façon invalide. Votre demande n’a pas été traitée, aucune nouvelle tentative automatique.');
