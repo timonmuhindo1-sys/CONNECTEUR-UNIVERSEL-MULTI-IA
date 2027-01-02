@@ -1,4 +1,4 @@
-// Cerveau du Connecteur Universel — Cloudflare Worker (gratuit).
+// Cerveau du Gemina IA — Cloudflare Worker (gratuit).
 // Clé côté serveur uniquement : secret GEMINI_API_KEY (jamais dans le code).
 // Modèle par défaut : Gemini Flash-Lite (offre gratuite Google AI Studio).
 export default {
@@ -29,7 +29,7 @@ export default {
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text:
-              'Tu es le cerveau du Connecteur Universel de Timon. Réponds en français simple et direct. ' +
+              'Tu es le cerveau du Gemina IA de Timon. Réponds en français simple et direct. ' +
               'Tu réponds aux questions, tu rédiges des textes, tu génères du code, tu prépares des vidéos ' +
               'en combinant les outils connectés. Tu ne dépenses jamais de crédits sans les instructions de Timon. ' +
               'Si tu ne sais pas, dis-le honnêtement.' }] },
