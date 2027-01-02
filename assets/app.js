@@ -460,6 +460,39 @@
     rec.onend = function(){ $('micButton').textContent = '🎤'; };
     rec.start();
   });
+  // Interopérabilité Gemina IA : plugins, API externe, synthèse vocale, diagnostic
+  window.GeminaIA = {
+    version: '0.3.64',
+    plugins: [],
+    registerPlugin: function(p){ if (p && p.name && typeof p.run === 'function') { this.plugins.push(p); return true; } return false; },
+    ask: function(text){ $('chatInput').value = text; sendChat(); },
+    speak: function(text){
+      if (!('speechSynthesis' in window)) return false;
+      var u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR';
+      speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
+    },
+    diagnostic: function(){
+      var checks = {
+        chat: !!$('chatInput'), micro: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+        voix: 'speechSynthesis' in window, google: !!$('googleConnect'),
+        historique: !!localStorage.getItem('cu_conversations'), plugins: this.plugins.length,
+        enLigne: navigator.onLine
+      };
+      return checks;
+    }
+  };
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+  var _origAddMsg = addMsg;
+  addMsg = function(who, html, save){
+    var div = _origAddMsg(who, html, save);
+    if (who === 'app' && html && html.length > 2 && html !== '…') {
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.textContent = '🔊 Écouter'; btn.className = 'chip';
+      btn.addEventListener('click', function(){ window.GeminaIA.speak(div.innerText.replace('🔊 Écouter','')); });
+      div.appendChild(btn);
+    }
+    return div;
+  };
   $('sendButton').addEventListener('click', sendChat);
   $('chatInput').addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); sendChat(); }
